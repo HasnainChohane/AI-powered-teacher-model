@@ -1,0 +1,5 @@
+# Streamlit settings for this phase.
+# The embedding library (transformers) makes Streamlit print long, harmless
+# "No module named 'torchvision'" warnings. This hides warnings and shows only real errors.
+[logger]
+level = "error"
