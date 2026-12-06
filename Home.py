@@ -46,9 +46,280 @@ st.set_page_config(
 # FLOATING AI ASSISTANT STYLING
 # =========================================================
 
+
+# =========================================================
+# MODERN UI STYLING — LIGHT & DARK THEME SUPPORT
+# =========================================================
+
 st.markdown(
     """
     <style>
+
+    /* ---------------- GLOBAL LAYOUT ---------------- */
+
+    .stApp {
+        background: var(--background-color);
+    }
+
+    [data-testid="stAppViewContainer"] {
+        background: var(--background-color);
+    }
+
+    .block-container {
+        max-width: 1450px;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+    }
+
+    [data-testid="stHeader"] {
+        background: transparent;
+    }
+
+    /* ---------------- SIDEBAR ---------------- */
+
+    [data-testid="stSidebar"] {
+        background: var(--secondary-background-color);
+        border-right: 1px solid var(--border-color);
+    }
+
+    [data-testid="stSidebar"] > div:first-child {
+        padding-top: 1.5rem;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+        font-weight: 500;
+    }
+
+    [data-testid="stSidebar"] .stRadio label {
+        padding: 9px 12px;
+        border-radius: 9px;
+        transition: background 0.2s ease;
+    }
+
+    [data-testid="stSidebar"] .stRadio label:hover {
+        background: var(--background-color);
+    }
+
+    /* ---------------- HEADINGS ---------------- */
+
+    h1 {
+        font-size: 2rem !important;
+        font-weight: 750 !important;
+        letter-spacing: -0.8px;
+    }
+
+    h2 {
+        font-size: 1.55rem !important;
+        font-weight: 700 !important;
+    }
+
+    h3 {
+        font-size: 1.25rem !important;
+        font-weight: 700 !important;
+    }
+
+    h4 {
+        font-size: 1.05rem !important;
+        font-weight: 650 !important;
+    }
+
+    /* ---------------- DASHBOARD HEADER ---------------- */
+
+    .dashboard-header {
+        background:
+            linear-gradient(
+                120deg,
+                var(--secondary-background-color),
+                var(--background-color)
+            );
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 30px 32px;
+        margin-bottom: 26px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.04);
+    }
+
+    .dashboard-header::after {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        right: -55px;
+        top: -75px;
+        border-radius: 50%;
+        background: var(--primary-color);
+        opacity: 0.09;
+        pointer-events: none;
+    }
+
+    .dashboard-header h1 {
+        font-size: 30px !important;
+        margin: 0 0 10px 0;
+        font-weight: 800 !important;
+    }
+
+    .dashboard-header p {
+        color: var(--text-color);
+        opacity: 0.72;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 0;
+    }
+
+    /* ---------------- SECTION SPACING ---------------- */
+
+    [data-testid="stVerticalBlock"] > [data-testid="stVerticalBlockBorderWrapper"] {
+        border-radius: 16px;
+    }
+
+    div[data-testid="stMetric"] {
+        background: var(--secondary-background-color);
+        border: 1px solid var(--border-color);
+        border-radius: 15px;
+        padding: 19px 20px;
+        min-height: 112px;
+        transition: all 0.2s ease;
+    }
+
+    div[data-testid="stMetric"]:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+    }
+
+    [data-testid="stMetricLabel"] {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    [data-testid="stMetricValue"] {
+        font-size: 27px;
+        font-weight: 750;
+    }
+
+    [data-testid="stMetricDelta"] {
+        font-size: 12px;
+    }
+
+    /* ---------------- QUICK ACCESS CARDS ---------------- */
+
+    .module-card {
+        min-height: 130px;
+        padding: 20px;
+        margin-bottom: 12px;
+        background: var(--secondary-background-color);
+        border: 1px solid var(--border-color);
+        border-radius: 15px;
+        transition: all 0.22s ease;
+    }
+
+    .module-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--primary-color);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.07);
+    }
+
+    .module-card h4 {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0 0 10px 0;
+        color: var(--text-color);
+    }
+
+    .module-card p {
+        font-size: 13px;
+        line-height: 1.65;
+        opacity: 0.72;
+        margin: 0;
+        color: var(--text-color);
+    }
+
+    /* ---------------- BUTTONS ---------------- */
+
+    div[data-testid="stButton"] > button,
+    div[data-testid="stPageLink"] a {
+        border-radius: 10px !important;
+        min-height: 43px;
+        font-weight: 600 !important;
+        transition: all 0.2s ease !important;
+    }
+
+    div[data-testid="stButton"] > button:hover,
+    div[data-testid="stPageLink"] a:hover {
+        border-color: var(--primary-color) !important;
+        transform: translateY(-1px);
+    }
+
+    div[data-testid="stButton"] > button[kind="primary"] {
+        background: var(--primary-color) !important;
+        border: 1px solid var(--primary-color) !important;
+        color: white !important;
+    }
+
+    div[data-testid="stButton"] > button[kind="primary"] * {
+        color: white !important;
+        fill: white !important;
+    }
+
+    /* ---------------- INPUT FIELDS ---------------- */
+
+    .stTextInput input,
+    .stTextArea textarea,
+    .stNumberInput input,
+    .stDateInput input {
+        border-radius: 9px !important;
+        background: var(--secondary-background-color) !important;
+        color: var(--text-color) !important;
+        border-color: var(--border-color) !important;
+    }
+
+    .stTextInput input::placeholder,
+    .stTextArea textarea::placeholder {
+        opacity: 0.65 !important;
+    }
+
+    [data-baseweb="select"] {
+        border-radius: 9px !important;
+    }
+
+    /* ---------------- DATA TABLES ---------------- */
+
+    [data-testid="stDataFrame"] {
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    /* ---------------- CHART CONTAINERS ---------------- */
+
+    [data-testid="stPlotlyChart"] {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    /* ---------------- EXPANDERS ---------------- */
+
+    [data-testid="stExpander"] {
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    /* ---------------- DIVIDERS ---------------- */
+
+    hr {
+        border-color: var(--border-color) !important;
+        opacity: 0.65;
+    }
+
+    /* ---------------- ALERTS ---------------- */
+
+    [data-testid="stAlert"] {
+        border-radius: 11px;
+    }
+
+    /* ---------------- FLOATING AI BUTTON ---------------- */
 
     .st-key-floating_ai_button {
         position: fixed !important;
@@ -57,6 +328,15 @@ st.markdown(
         width: auto !important;
         z-index: 999999 !important;
     }
+
+    .st-key-floating_ai_button button {
+        min-height: 52px !important;
+        padding: 0 22px !important;
+        border-radius: 30px !important;
+        box-shadow: 0 5px 22px rgba(0,0,0,0.22) !important;
+    }
+
+    /* ---------------- FLOATING AI WINDOW ---------------- */
 
     .st-key-floating_ai_popup {
         position: fixed !important;
@@ -67,21 +347,45 @@ st.markdown(
         overflow-y: auto !important;
         z-index: 999998 !important;
         background: var(--secondary-background-color) !important;
-        border: 1px solid var(--border-color, rgba(128,128,128,0.3));
-        border-radius: 14px !important;
-        padding: 16px !important;
-        box-shadow: 0 8px 35px rgba(0,0,0,0.25) !important;
+        border: 1px solid var(--border-color);
+        border-radius: 17px !important;
+        padding: 17px !important;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.25) !important;
     }
+
+    .st-key-floating_ai_popup [data-testid="stChatMessage"] {
+        border-radius: 12px;
+    }
+
+    .st-key-floating_ai_popup input {
+        border-radius: 9px !important;
+    }
+
+    /* ---------------- FLOATING AI OVERLAY ---------------- */
 
     .st-key-floating_ai_overlay {
         position: fixed !important;
         inset: 0 !important;
-        background: rgba(0,0,0,0.35) !important;
+        background: rgba(0,0,0,0.30) !important;
         z-index: 999997 !important;
         pointer-events: none !important;
     }
 
-    @media (max-width: 600px) {
+    /* ---------------- RESPONSIVE ---------------- */
+
+    @media (max-width: 768px) {
+
+        .block-container {
+            padding: 1rem 1rem 2rem 1rem;
+        }
+
+        .dashboard-header {
+            padding: 22px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 24px !important;
+        }
 
         .st-key-floating_ai_button {
             right: 15px !important;
@@ -94,8 +398,64 @@ st.markdown(
             width: calc(100vw - 20px) !important;
             max-height: calc(100vh - 95px) !important;
         }
-
     }
+    
+/* =====================================================
+   QUICK ACCESS - PROFESSIONAL NEUTRAL STYLE
+   ===================================================== */
+
+div[data-testid="stPageLink"] {
+    width: 100% !important;
+    margin-top: 5px !important;
+}
+
+div[data-testid="stPageLink"] a {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-height: 44px !important;
+
+    background: var(--secondary-background-color) !important;
+    color: var(--text-color) !important;
+
+    border: 1px solid var(--border-color) !important;
+    border-radius: 9px !important;
+
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+}
+
+div[data-testid="stPageLink"] a *,
+div[data-testid="stPageLink"] a p,
+div[data-testid="stPageLink"] a span {
+    color: var(--text-color) !important;
+    fill: var(--text-color) !important;
+}
+
+div[data-testid="stPageLink"] a:hover {
+    border-color: #8B5CF6 !important;
+    background: var(--secondary-background-color) !important;
+}
+
+/* Quick Access cards */
+
+.module-card {
+    background: var(--secondary-background-color) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 14px !important;
+}
+
+.module-card h4 {
+    color: var(--text-color) !important;
+}
+
+.module-card p {
+    color: var(--text-color) !important;
+    opacity: 0.75 !important;
+}
+
 
     </style>
     """,
