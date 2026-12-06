@@ -2,6 +2,7 @@
 streamlit>=1.40
 pandas>=2.0
 plotly>=5.0
+reportlab>=4.0
 
 # Phase 2 (AI with Groq — free)
 python-dotenv>=1.0
