@@ -1,25 +1,23 @@
-"""
-llm.py — connecting to the AI models
-------------------------------------
-We use TWO models:
-
-1. Chat model  (Groq, free API)  -> reads and writes text
-2. Embeddings  (runs locally)    -> turns text into numbers (vectors)
-                                    so we can search notes by MEANING
-
-Every feature gets its models from THIS file.
-"""
-
 from functools import lru_cache
-
+import os
 from langchain_groq import ChatGroq
-
+import streamlit as st
 import config
 
 
+def _get_groq_key() -> str:
+    """Fetch GROQ_API_KEY from Streamlit Secrets, environment, or config."""
+    try:
+        if "GROQ_API_KEY" in st.secrets:
+            return st.secrets["GROQ_API_KEY"].strip()
+    except Exception:
+        pass
+    return os.getenv("GROQ_API_KEY", getattr(config, "GROQ_API_KEY", "")).strip()
+
+
 def is_api_key_set():
-    """True when a real Groq key is in .env (real keys start with 'gsk_')."""
-    return config.GROQ_API_KEY.startswith("gsk_")
+    """True when a real Groq key is set (real keys start with 'gsk_')."""
+    return _get_groq_key().startswith("gsk_")
 
 
 def get_llm():
@@ -27,11 +25,11 @@ def get_llm():
     return ChatGroq(
         model=config.CHAT_MODEL,
         temperature=config.TEMPERATURE,
-        api_key=config.GROQ_API_KEY,
+        api_key=_get_groq_key(),
     )
 
 
-@lru_cache  # NEW: loading this model is slow, so we load it ONCE and reuse it
+@lru_cache
 def get_embeddings():
     """Return the local embedding model (free, no API key)."""
     from langchain_huggingface import HuggingFaceEmbeddings
