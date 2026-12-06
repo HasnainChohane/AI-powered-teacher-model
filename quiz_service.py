@@ -1,15 +1,5 @@
 """
 quiz_service.py — AI writes MCQ quizzes (Structured Output)
------------------------------------------------------------
-Problem: an LLM normally replies with free text. But our app needs
-exact pieces: the question, 4 options, and which one is correct.
-
-Solution: we describe the shape with Pydantic classes and use
-    llm.with_structured_output(Quiz)
-Analogy: instead of "write about yourself", we hand the AI a FORM
-with fixed boxes. It must fill every box, so we get clean data back.
-
-NEW in Phase 3: questions can come from the teacher's notes (RAG).
 """
 
 from langchain_core.prompts import ChatPromptTemplate
@@ -21,7 +11,6 @@ from notes_service import chunks_to_text, search_notes
 LETTERS = ["A", "B", "C", "D"]
 
 
-# ---------- The "form" the AI must fill ------------------------------------
 class Question(BaseModel):
     question: str = Field(description="The question text")
     options: list[str] = Field(description="Exactly 4 answer choices, without letters")
@@ -39,7 +28,9 @@ QUIZ_PROMPT = ChatPromptTemplate.from_messages(
         (
             "system",
             "You are an expert teacher who writes clear multiple-choice quizzes for "
-            "{grade} students. Every question has exactly 4 options and one correct answer.",
+            "{grade} students. Every question has exactly 4 options and one correct answer.\n\n"
+            "You MUST respond ONLY with valid JSON matching this exact structure:\n"
+            '{{"title": "Quiz Title", "questions": [{{"question": "...", "options": ["...", "...", "...", "..."], "answer": "A", "explanation": "..."}}]}}',
         ),
         (
             "human",
@@ -54,8 +45,8 @@ def generate_quiz(topic, num_questions=5, difficulty="medium", grade="Grade 8", 
     """Returns a Quiz object: quiz.title, quiz.questions[0].options, ..."""
     notes = chunks_to_text(search_notes(topic)) if use_notes else ""
 
-    # method="json_schema" makes Groq force the reply to match our form exactly
-    chain = QUIZ_PROMPT | get_llm().with_structured_output(Quiz, method="json_schema")
+    # method="json_mode" works reliably across all Groq models when JSON is specified in the prompt
+    chain = QUIZ_PROMPT | get_llm().with_structured_output(Quiz, method="json_mode")
     return chain.invoke(
         {
             "topic": topic,
