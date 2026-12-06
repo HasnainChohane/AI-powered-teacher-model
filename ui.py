@@ -2,11 +2,15 @@
 import streamlit as st
 
 
+# =========================================================
+# THEME COLORS
+# =========================================================
+
 def get_theme_colors():
     dark = st.session_state.get("dashboard_theme", "Light") == "Dark"
 
     if dark:
-        return {
+        colors = {
             "bg": "#0B1120",
             "sidebar": "#111827",
             "card": "#172033",
@@ -19,21 +23,41 @@ def get_theme_colors():
             "warning": "#F59E0B",
             "input": "#1E293B",
         }
+    else:
+        colors = {
+            "bg": "#F5F7FB",
+            "sidebar": "#FFFFFF",
+            "card": "#FFFFFF",
+            "card_alt": "#F8FAFC",
+            "text": "#172033",
+            "muted": "#64748B",
+            "border": "#E2E8F0",
+            "primary": "#4F46E5",
+            "success": "#059669",
+            "warning": "#D97706",
+            "input": "#FFFFFF",
+        }
 
-    return {
-        "bg": "#F5F7FB",
-        "sidebar": "#FFFFFF",
-        "card": "#FFFFFF",
-        "card_alt": "#F8FAFC",
-        "text": "#172033",
-        "muted": "#64748B",
-        "border": "#E2E8F0",
-        "primary": "#4F46E5",
-        "success": "#059669",
-        "warning": "#D97706",
-        "input": "#FFFFFF",
-    }
+    # Compatibility aliases for existing application pages
+    colors.update({
+        "background": colors["bg"],
+        "page": colors["bg"],
+        "bg_color": colors["bg"],
+        "card_bg": colors["card"],
+        "text_color": colors["text"],
+        "muted_color": colors["muted"],
+        "border_color": colors["border"],
+        "primary_color": colors["primary"],
+        "input_bg": colors["input"],
+        "sidebar_bg": colors["sidebar"],
+    })
 
+    return colors
+
+
+# =========================================================
+# APPLY GLOBAL THEME
+# =========================================================
 
 def apply_theme():
     c = get_theme_colors()
@@ -41,6 +65,7 @@ def apply_theme():
     st.markdown(
         f"""
         <style>
+
         :root {{
             --app-bg: {c["bg"]};
             --card-bg: {c["card"]};
@@ -51,34 +76,33 @@ def apply_theme():
             --primary-color: {c["primary"]};
         }}
 
+        /* Main application */
+
         .stApp {{
-            background: {c["bg"]};
-            color: {c["text"]};
+            background: {c["bg"]} !important;
+            color: {c["text"]} !important;
+        }}
+
+        [data-testid="stAppViewContainer"] {{
+            background: {c["bg"]} !important;
+        }}
+
+        [data-testid="stMain"] {{
+            background: {c["bg"]} !important;
+        }}
+
+        [data-testid="stMainBlockContainer"] {{
+            background: transparent !important;
         }}
 
         [data-testid="stHeader"] {{
-            background: {c["bg"]};
+            background: {c["bg"]} !important;
         }}
 
-        [data-testid="stSidebar"] {{
-            background: {c["sidebar"]};
-            border-right: 1px solid {c["border"]};
-        }}
-
-        [data-testid="stSidebar"] > div:first-child {{
-            background: {c["sidebar"]};
-        }}
-
-        [data-testid="stSidebar"] * {{
-            color: {c["text"]};
-        }}
-
-        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {{
-            color: {c["muted"]};
-        }}
+        /* Main text */
 
         h1, h2, h3, h4, h5, h6,
-        p, label, span, li,
+        p, li, label,
         [data-testid="stMarkdownContainer"] {{
             color: {c["text"]};
         }}
@@ -88,36 +112,92 @@ def apply_theme():
             color: {c["muted"]} !important;
         }}
 
+        /* Sidebar */
+
+        [data-testid="stSidebar"] {{
+            background: {c["sidebar"]} !important;
+            border-right: 1px solid {c["border"]} !important;
+        }}
+
+        [data-testid="stSidebar"] > div:first-child {{
+            background: {c["sidebar"]} !important;
+        }}
+
+        [data-testid="stSidebar"] p,
+        [data-testid="stSidebar"] label,
+        [data-testid="stSidebar"] span,
+        [data-testid="stSidebar"] a {{
+            color: {c["text"]} !important;
+        }}
+
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] {{
+            color: {c["muted"]} !important;
+        }}
+
         /* Text inputs */
+
         .stTextInput input,
         .stTextArea textarea,
         .stNumberInput input,
         .stDateInput input,
         .stTimeInput input {{
-            background: {c["input"]} !important;
+            background-color: {c["input"]} !important;
             color: {c["text"]} !important;
+            -webkit-text-fill-color: {c["text"]} !important;
+            caret-color: {c["primary"]} !important;
             border: 1px solid {c["border"]} !important;
             border-radius: 9px !important;
-            caret-color: {c["primary"]} !important;
-            -webkit-text-fill-color: {c["text"]} !important;
+            opacity: 1 !important;
         }}
 
         .stTextInput input::placeholder,
         .stTextArea textarea::placeholder,
         .stNumberInput input::placeholder {{
             color: {c["muted"]} !important;
-            opacity: 1 !important;
             -webkit-text-fill-color: {c["muted"]} !important;
+            opacity: 1 !important;
         }}
 
-        /* Select boxes */
-        [data-baseweb="select"] > div,
-        [data-baseweb="input"] > div,
-        [data-baseweb="textarea"] {{
+        /* Chat input */
+
+        [data-testid="stChatInput"] {{
+            background: {c["card"]} !important;
+            border: 1px solid {c["border"]} !important;
+            border-radius: 14px !important;
+        }}
+
+        [data-testid="stChatInput"] textarea,
+        [data-testid="stChatInput"] textarea:focus {{
             background: {c["input"]} !important;
             color: {c["text"]} !important;
+            -webkit-text-fill-color: {c["text"]} !important;
+            caret-color: {c["primary"]} !important;
+            opacity: 1 !important;
+        }}
+
+        [data-testid="stChatInput"] textarea::placeholder {{
+            color: {c["muted"]} !important;
+            -webkit-text-fill-color: {c["muted"]} !important;
+            opacity: 1 !important;
+        }}
+
+        /* BaseWeb inputs */
+
+        [data-baseweb="input"] > div,
+        [data-baseweb="textarea"],
+        [data-baseweb="select"] > div {{
+            background: {c["input"]} !important;
             border-color: {c["border"]} !important;
         }}
+
+        [data-baseweb="input"] input,
+        [data-baseweb="textarea"] textarea {{
+            color: {c["text"]} !important;
+            -webkit-text-fill-color: {c["text"]} !important;
+            caret-color: {c["primary"]} !important;
+        }}
+
+        /* Select dropdown */
 
         [data-baseweb="select"] *,
         [data-baseweb="popover"] *,
@@ -133,6 +213,7 @@ def apply_theme():
         }}
 
         /* File uploader */
+
         [data-testid="stFileUploader"] {{
             background: {c["card"]} !important;
             border: 1px dashed {c["border"]} !important;
@@ -150,12 +231,13 @@ def apply_theme():
         }}
 
         /* Buttons */
+
         .stButton button,
         .stDownloadButton button,
         .stFormSubmitButton button {{
             border-radius: 9px !important;
             font-weight: 600 !important;
-            transition: 0.2s ease;
+            transition: all 0.2s ease !important;
         }}
 
         .stButton button:hover {{
@@ -163,49 +245,59 @@ def apply_theme():
             color: {c["primary"]} !important;
         }}
 
-        /* Cards */
-        [data-testid="stMetric"],
+        /* Metrics */
+
+        [data-testid="stMetric"] {{
+            background: {c["card"]} !important;
+            padding: 15px !important;
+            border: 1px solid {c["border"]} !important;
+            border-radius: 12px !important;
+        }}
+
+        [data-testid="stMetricValue"],
+        [data-testid="stMetricLabel"] {{
+            color: {c["text"]} !important;
+        }}
+
+        [data-testid="stMetricDelta"] {{
+            color: {c["success"]} !important;
+        }}
+
+        /* Cards and containers */
+
         [data-testid="stVerticalBlockBorderWrapper"] {{
             border-color: {c["border"]} !important;
         }}
 
-        [data-testid="stMetric"] {{
-            background: {c["card"]};
-            padding: 15px;
-            border: 1px solid {c["border"]};
-            border-radius: 12px;
-        }}
-
-        [data-testid="stMetricValue"] {{
-            color: {c["text"]} !important;
-        }}
-
-        /* Tables */
-        [data-testid="stDataFrame"],
-        [data-testid="stTable"] {{
-            color: {c["text"]} !important;
+        [data-testid="stForm"] {{
+            background: {c["card"]} !important;
+            border: 1px solid {c["border"]} !important;
+            border-radius: 12px !important;
+            padding: 16px !important;
         }}
 
         /* Radio and checkbox */
+
         [data-testid="stRadio"],
         [data-testid="stCheckbox"] {{
             color: {c["text"]} !important;
         }}
 
-        /* Forms */
-        [data-testid="stForm"] {{
-            background: {c["card"]};
-            border: 1px solid {c["border"]};
-            border-radius: 12px;
-            padding: 16px;
+        /* Alerts */
+
+        [data-testid="stAlert"] {{
+            border-radius: 10px !important;
         }}
 
-        /* Alerts */
-        [data-testid="stAlert"] {{
-            border-radius: 10px;
+        /* Tables */
+
+        [data-testid="stDataFrame"],
+        [data-testid="stTable"] {{
+            color: {c["text"]} !important;
         }}
 
         /* Sidebar branding */
+
         .sidebar-brand {{
             padding: 18px 12px;
             margin-bottom: 14px;
@@ -218,23 +310,25 @@ def apply_theme():
             margin: 0;
             font-size: 20px;
             font-weight: 750;
-            color: {c["text"]};
+            color: {c["text"]} !important;
         }}
 
         .sidebar-brand p {{
             margin: 5px 0 0 0;
-            color: {c["muted"]};
+            color: {c["muted"]} !important;
             font-size: 12px;
         }}
 
         .sidebar-section {{
-            color: {c["muted"]};
+            color: {c["muted"]} !important;
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 1px;
             margin: 20px 0 8px 8px;
             text-transform: uppercase;
         }}
+
+        /* Dashboard header */
 
         .dashboard-header {{
             padding: 25px;
@@ -245,13 +339,16 @@ def apply_theme():
                 {c["primary"]},
                 #3730A3
             );
-            color: white;
+            color: white !important;
         }}
 
         .dashboard-header h1,
+        .dashboard-header h2,
         .dashboard-header p {{
             color: white !important;
         }}
+
+        /* Module cards */
 
         .module-card {{
             background: {c["card"]};
@@ -263,15 +360,17 @@ def apply_theme():
         }}
 
         .module-card h4 {{
-            color: {c["text"]};
+            color: {c["text"]} !important;
             margin: 0 0 8px 0;
         }}
 
         .module-card p {{
-            color: {c["muted"]};
+            color: {c["muted"]} !important;
             font-size: 13px;
             line-height: 1.5;
         }}
+
+        /* Announcements */
 
         .announcement-card {{
             background: {c["card"]};
@@ -282,9 +381,37 @@ def apply_theme():
             margin-bottom: 10px;
         }}
 
-        /* Keep input text visible during focus */
-        input, textarea {{
+        /* Dividers */
+
+        hr {{
+            border-color: {c["border"]} !important;
+        }}
+
+        /* Expander */
+
+        [data-testid="stExpander"] {{
+            border: 1px solid {c["border"]} !important;
+            border-radius: 10px !important;
+        }}
+
+        /* General input text visibility */
+
+        input,
+        textarea {{
             color: {c["text"]} !important;
+            -webkit-text-fill-color: {c["text"]} !important;
+        }}
+
+        /* Mobile layout */
+
+        @media (max-width: 768px) {{
+            .dashboard-header {{
+                padding: 18px;
+            }}
+
+            .module-card {{
+                min-height: auto;
+            }}
         }}
 
         </style>
@@ -293,10 +420,15 @@ def apply_theme():
     )
 
 
+# =========================================================
+# SIDEBAR
+# =========================================================
+
 def render_sidebar(pages=None, current_page=None):
     c = get_theme_colors()
 
     with st.sidebar:
+
         st.markdown(
             """
             <div class="sidebar-brand">
@@ -307,12 +439,20 @@ def render_sidebar(pages=None, current_page=None):
             unsafe_allow_html=True,
         )
 
-        st.markdown('<div class="sidebar-section">Appearance</div>',
-                    unsafe_allow_html=True)
+        st.markdown(
+            '<div class="sidebar-section">Appearance</div>',
+            unsafe_allow_html=True,
+        )
+
+        current_theme = st.session_state.get(
+            "dashboard_theme",
+            "Light"
+        )
 
         theme = st.radio(
             "Choose theme",
             ["Light", "Dark"],
+            index=0 if current_theme == "Light" else 1,
             horizontal=True,
             key="dashboard_theme_selector",
             label_visibility="collapsed",
@@ -344,6 +484,10 @@ def render_sidebar(pages=None, current_page=None):
         st.caption("Teaching • Learning • Management")
 
 
+# =========================================================
+# EMPTY STATE
+# =========================================================
+
 def render_empty_state(message):
     c = get_theme_colors()
 
@@ -365,6 +509,10 @@ def render_empty_state(message):
     )
 
 
+# =========================================================
+# STATUS CARD
+# =========================================================
+
 def render_status_card(title, value, description=""):
     c = get_theme_colors()
 
@@ -376,9 +524,13 @@ def render_status_card(title, value, description=""):
             border-radius:12px;
             padding:16px;
         ">
-            <div style="color:{c['muted']};font-size:13px;">
+            <div style="
+                color:{c['muted']};
+                font-size:13px;
+            ">
                 {title}
             </div>
+
             <div style="
                 color:{c['text']};
                 font-size:25px;
@@ -387,7 +539,11 @@ def render_status_card(title, value, description=""):
             ">
                 {value}
             </div>
-            <div style="color:{c['muted']};font-size:12px;">
+
+            <div style="
+                color:{c['muted']};
+                font-size:12px;
+            ">
                 {description}
             </div>
         </div>
@@ -395,6 +551,10 @@ def render_status_card(title, value, description=""):
         unsafe_allow_html=True,
     )
 
+
+# =========================================================
+# COMPATIBILITY FUNCTIONS
+# =========================================================
 
 def setup_ui():
     apply_theme()

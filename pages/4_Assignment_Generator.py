@@ -34,12 +34,12 @@ from reportlab.platypus import (
 ui.apply_theme()
 theme = ui.get_theme_colors()
 
-BG = theme["background"]
-CARD = theme["card"]
-TEXT = theme["text"]
-MUTED = theme["muted"]
-BORDER = theme["border"]
-PRIMARY = theme["primary"]
+BG = theme.get("background", theme.get("page", "#0E1117"))
+CARD_BG = theme.get("card", "#171E2B")
+TEXT = theme.get("text", "#F1F5F9")
+MUTED = theme.get("muted", "#A0AEC0")
+BORDER = theme.get("border", "#303B4D")
+PRIMARY = theme.get("primary", "#60A5FA")
 
 
 st.markdown(
