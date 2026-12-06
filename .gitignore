@@ -1,19 +1,5 @@
-
-.env
-<<<<<<< HEAD
-
-.env
-
-.env
-=======
->>>>>>> 5654bda27e0f12eb2c87f4a7983cd54edbad0329
-
-.env
-
-.env
+﻿.env
 __pycache__/
-.vscode/
-
-.env
-__pycache__/
-.vscode/
+.venv/
+data/school.db
+data/vector_store/

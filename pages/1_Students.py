@@ -6,10 +6,12 @@ from xml.sax.saxutils import escape
 
 import pandas as pd
 import streamlit as st
+from reportlab.lib.enums import TA_RIGHT
 
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import (
     SimpleDocTemplate,
@@ -28,7 +30,7 @@ from database import create_tables
 # =========================================================
 
 st.set_page_config(
-    page_title="Students | Academic Management",
+    page_title="Students | Smart Teacher Assistant",
     page_icon="S",
     layout="wide",
 )
@@ -37,87 +39,148 @@ create_tables()
 
 
 # =========================================================
-# CUSTOM UI
+# GLOBAL THEME
+# Read the theme selected on Home.py.
+# Do not create another theme selector on this page.
 # =========================================================
 
-st.markdown("""
-<style>
-    .block-container {
-        padding-top: 1.8rem;
-        padding-bottom: 2rem;
-    }
+theme = st.session_state.get("dashboard_theme", "Light")
 
-    .page-heading {
-        font-size: 30px;
-        font-weight: 750;
-        letter-spacing: -1px;
-        margin-bottom: 3px;
-    }
+if theme == "Dark":
+    BG = "#0E1117"
+    CARD = "#171B24"
+    TEXT = "#F1F5F9"
+    MUTED = "#A0AEC0"
+    BORDER = "#303846"
+else:
+    BG = "#F7F8FA"
+    CARD = "#FFFFFF"
+    TEXT = "#172033"
+    MUTED = "#64748B"
+    BORDER = "#E2E8F0"
 
-    .page-subtitle {
-        color: #84909f;
-        font-size: 14px;
-        margin-bottom: 25px;
-    }
 
-    .section-heading {
-        font-size: 19px;
-        font-weight: 700;
-        margin: 12px 0;
-    }
+# =========================================================
+# UI STYLING
+# =========================================================
 
-    div[data-testid="stMetric"] {
-        background: var(--secondary-background-color);
-        padding: 18px;
-        border: 1px solid var(--border-color);
-        border-radius: 12px;
-    }
+st.markdown(
+    f"""
+    <style>
+    .stApp {{
+        background-color: {BG};
+        color: {TEXT};
+    }}
 
-    div[data-testid="stMetricLabel"] {
-        font-size: 13px;
-    }
+    [data-testid="stSidebar"] {{
+        background-color: {CARD};
+        border-right: 1px solid {BORDER};
+    }}
 
-    div[data-testid="stMetricValue"] {
+    [data-testid="stHeader"] {{
+        background-color: {BG};
+    }}
+
+    .block-container {{
+        max-width: 1450px;
+        padding-top: 1.7rem;
+        padding-bottom: 2.5rem;
+    }}
+
+    h1, h2, h3, h4, p, label {{
+        color: {TEXT};
+    }}
+
+    .page-header {{
+        background: {CARD};
+        border: 1px solid {BORDER};
+        border-radius: 14px;
+        padding: 23px 25px;
+        margin-bottom: 22px;
+    }}
+
+    .page-header h1 {{
         font-size: 27px;
-        font-weight: 700;
-    }
+        font-weight: 750;
+        margin: 0 0 6px 0;
+        color: {TEXT};
+    }}
 
-    div[data-testid="stForm"] {
-        border-radius: 12px;
-        border: 1px solid var(--border-color);
-        padding: 22px;
-    }
-
-    div[data-testid="stTabs"] button {
-        font-weight: 600;
-    }
-
-    div[data-testid="stDataFrame"] {
-        border-radius: 10px;
-    }
-
-    .info-text {
-        color: #84909f;
+    .page-header p {{
+        color: {MUTED};
         font-size: 13px;
-    }
-</style>
-""", unsafe_allow_html=True)
+        margin: 0;
+    }}
 
+    .section-description {{
+        color: {MUTED};
+        font-size: 13px;
+        margin-top: -7px;
+        margin-bottom: 16px;
+    }}
 
-# =========================================================
-# HEADER
-# =========================================================
+    div[data-testid="stMetric"] {{
+        background: {CARD};
+        border: 1px solid {BORDER};
+        border-radius: 12px;
+        padding: 15px 17px;
+    }}
 
-st.markdown(
-    '<div class="page-heading">Students & Academic Records</div>',
-    unsafe_allow_html=True,
-)
+    div[data-testid="stMetricLabel"] {{
+        color: {MUTED};
+        font-size: 13px;
+    }}
 
-st.markdown(
-    '<div class="page-subtitle">'
-    'Manage student information, academic performance, '
-    'examination marks and student reports.'
-    '</div>',
+    div[data-testid="stMetricValue"] {{
+        color: {TEXT};
+        font-size: 25px;
+        font-weight: 750;
+    }}
+
+    div[data-testid="stForm"] {{
+        background: {CARD};
+        border: 1px solid {BORDER};
+        border-radius: 12px;
+        padding: 20px;
+    }}
+
+    div[data-testid="stTabs"] button {{
+        font-size: 13px;
+        font-weight: 600;
+    }}
+
+    div[data-testid="stDataFrame"] {{
+        border: 1px solid {BORDER};
+        border-radius: 10px;
+        overflow: hidden;
+    }}
+
+    [data-testid="stVerticalBlockBorderWrapper"] {{
+        background: {CARD};
+        border-color: {BORDER};
+        border-radius: 12px;
+    }}
+
+    .profile-heading {{
+        font-size: 21px;
+        font-weight: 750;
+        color: {TEXT};
+        margin-bottom: 4px;
+    }}
+
+    .profile-subtitle {{
+        color: {MUTED};
+        font-size: 13px;
+    }}
+
+    .stButton > button,
+    .stDownloadButton > button {{
+        border-radius: 8px;
+        font-weight: 600;
+    }}
+
+    </style>
+    """,
     unsafe_allow_html=True,
 )
 
@@ -132,21 +195,18 @@ def get_students():
     if data is None:
         return pd.DataFrame()
 
-    return data.copy()
+    if isinstance(data, pd.DataFrame):
+        return data.copy()
+
+    return pd.DataFrame(data)
 
 
 def normalize_results(data):
-    """
-    Standardize result columns so the dashboard and PDF
-    work with different database column names.
-    """
-
     if data is None:
         return pd.DataFrame()
 
     data = data.copy()
 
-    # Find the total marks column.
     total_aliases = [
         "total",
         "total_marks",
@@ -162,31 +222,26 @@ def normalize_results(data):
                 data["total"] = data[column]
                 break
 
-    # Convert marks to numeric values.
     if "marks" in data.columns:
         data["marks"] = pd.to_numeric(
             data["marks"],
             errors="coerce",
         )
 
-    # Convert total marks to numeric values.
     if "total" in data.columns:
         data["total"] = pd.to_numeric(
             data["total"],
             errors="coerce",
         )
 
-    # Calculate percentage if it does not exist.
     if "percentage" not in data.columns:
 
         if "marks" in data.columns and "total" in data.columns:
-
             valid_total = data["total"].where(data["total"] != 0)
 
             data["percentage"] = (
                 data["marks"] / valid_total
             ) * 100
-
         else:
             data["percentage"] = 0
 
@@ -204,220 +259,303 @@ def get_results():
     )
 
 
-def safe_pdf_text(value):
-    """Escape text before placing it inside a PDF paragraph."""
-
-    if value is None or pd.isna(value):
+def safe_value(value):
+    if value is None:
         return "N/A"
 
-    return escape(str(value))
+    try:
+        if pd.isna(value):
+            return "N/A"
+    except (TypeError, ValueError):
+        pass
 
+    return str(value).strip() or "N/A"
+
+
+def pdf_text(value):
+    return escape(safe_value(value))
+
+
+def calculate_performance(student_results):
+    if student_results.empty:
+        return {
+            "obtained": 0,
+            "total": 0,
+            "percentage": 0,
+            "subjects": 0,
+        }
+
+    if "marks" not in student_results.columns:
+        return {
+            "obtained": 0,
+            "total": 0,
+            "percentage": 0,
+            "subjects": len(student_results),
+        }
+
+    marks = pd.to_numeric(
+        student_results["marks"],
+        errors="coerce",
+    )
+
+    obtained = marks.sum()
+
+    if "total" in student_results.columns:
+        totals = pd.to_numeric(
+            student_results["total"],
+            errors="coerce",
+        )
+
+        total = totals.sum(min_count=1)
+
+        if pd.notna(total) and total > 0:
+            percentage = obtained / total * 100
+        else:
+            total = 0
+            percentage = 0
+
+    else:
+        total = 0
+
+        percentage = pd.to_numeric(
+            student_results["percentage"],
+            errors="coerce",
+        ).mean()
+
+    return {
+        "obtained": obtained,
+        "total": total,
+        "percentage": percentage,
+        "subjects": len(student_results),
+    }
+
+
+# =========================================================
+# PROFESSIONAL ACADEMIC MARKSHEET PDF
+# =========================================================
 
 def generate_pdf_report(student_info, student_results, report_month):
 
     buffer = BytesIO()
 
+    page_width, page_height = A4
+
     document = SimpleDocTemplate(
         buffer,
         pagesize=A4,
-        rightMargin=12 * mm,
-        leftMargin=12 * mm,
-        topMargin=15 * mm,
-        bottomMargin=15 * mm,
+        rightMargin=15 * mm,
+        leftMargin=15 * mm,
+        topMargin=17 * mm,
+        bottomMargin=22 * mm,
+        title="Student Academic Marksheet",
+        author="Smart Teacher Assistant",
     )
 
     styles = getSampleStyleSheet()
 
-    # PDF title style.
-    title_style = styles["Title"]
-    title_style.textColor = colors.HexColor("#233755")
-    title_style.fontSize = 17
-    title_style.leading = 22
-    title_style.spaceAfter = 5
+    navy = colors.HexColor("#1F2937")
+    dark_gray = colors.HexColor("#374151")
+    gray = colors.HexColor("#6B7280")
+    border = colors.HexColor("#D1D5DB")
+    light_gray = colors.HexColor("#F3F4F6")
+    white = colors.white
 
-    # Section heading style.
-    heading_style = styles["Heading2"]
-    heading_style.textColor = colors.HexColor("#233755")
-    heading_style.fontSize = 12
-    heading_style.spaceBefore = 12
-    heading_style.spaceAfter = 8
+    title_style = ParagraphStyle(
+        "MarksheetTitle",
+        parent=styles["Title"],
+        fontName="Helvetica-Bold",
+        fontSize=17,
+        leading=21,
+        alignment=TA_CENTER,
+        textColor=navy,
+        spaceAfter=4,
+    )
 
-    # Normal text style.
-    normal_style = styles["BodyText"]
-    normal_style.fontSize = 9
-    normal_style.leading = 13
+    subtitle_style = ParagraphStyle(
+        "MarksheetSubtitle",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=9,
+        leading=13,
+        alignment=TA_CENTER,
+        textColor=gray,
+    )
+
+    section_style = ParagraphStyle(
+        "MarksheetSection",
+        parent=styles["Heading2"],
+        fontName="Helvetica-Bold",
+        fontSize=10,
+        leading=13,
+        textColor=navy,
+        spaceBefore=13,
+        spaceAfter=7,
+    )
+
+    normal_style = ParagraphStyle(
+        "MarksheetNormal",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=8.5,
+        leading=12,
+        textColor=dark_gray,
+    )
+
+    small_style = ParagraphStyle(
+        "MarksheetSmall",
+        parent=normal_style,
+        fontSize=7.5,
+        leading=10,
+    )
 
     story = []
 
+    performance = calculate_performance(student_results)
+
     # -----------------------------------------------------
-    # REPORT HEADER
+    # REPORT HEADING
     # -----------------------------------------------------
+
+    story.append(Spacer(1, 3 * mm))
 
     story.append(
         Paragraph(
-            "STUDENT ACADEMIC REPORT",
+            "STUDENT ACADEMIC MARKSHEET",
             title_style,
         )
     )
 
     story.append(
         Paragraph(
-            f"Report Period: {safe_pdf_text(report_month)}",
-            normal_style,
+            "ACADEMIC PERFORMANCE RECORD",
+            subtitle_style,
         )
     )
 
-    story.append(Spacer(1, 8 * mm))
+    story.append(Spacer(1, 3 * mm))
+
+    heading_info = [
+        [
+            Paragraph(
+                f"<b>Report Period:</b> {pdf_text(report_month)}",
+                normal_style,
+            ),
+            Paragraph(
+                f"<b>Issue Date:</b> {datetime.now().strftime('%d %B %Y')}",
+                ParagraphStyle(
+                    "IssueDate",
+                    parent=normal_style,
+                    alignment=TA_RIGHT,
+                ),
+            ),
+        ]
+    ]
+
+    heading_table = Table(
+        heading_info,
+        colWidths=[90 * mm, 90 * mm],
+    )
+
+    heading_table.setStyle(
+        TableStyle([
+            ("LINEBELOW", (0, 0), (-1, -1), 1, navy),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ("LEFTPADDING", (0, 0), (-1, -1), 2),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 2),
+        ])
+    )
+
+    story.append(heading_table)
 
     # -----------------------------------------------------
-    # STUDENT INFORMATION
+    # STUDENT DETAILS
     # -----------------------------------------------------
 
     story.append(
         Paragraph(
             "STUDENT INFORMATION",
-            heading_style,
+            section_style,
         )
     )
 
     details = [
         [
-            "Student Name",
-            safe_pdf_text(student_info.get("name", "N/A")),
+            Paragraph("<b>Student Name</b>", normal_style),
+            Paragraph(pdf_text(student_info.get("name")), normal_style),
+            Paragraph("<b>Roll Number</b>", normal_style),
+            Paragraph(pdf_text(student_info.get("roll_no")), normal_style),
         ],
         [
-            "Roll Number",
-            safe_pdf_text(student_info.get("roll_no", "N/A")),
-        ],
-        [
-            "Class",
-            safe_pdf_text(student_info.get("class_name", "N/A")),
-        ],
-        [
-            "Email",
-            safe_pdf_text(student_info.get("email", "N/A")),
+            Paragraph("<b>Class</b>", normal_style),
+            Paragraph(pdf_text(student_info.get("class_name")), normal_style),
+            Paragraph("<b>Email</b>", normal_style),
+            Paragraph(pdf_text(student_info.get("email")), normal_style),
         ],
     ]
 
-    info_table = Table(
+    details_table = Table(
         details,
-        colWidths=[45 * mm, 140 * mm],
+        colWidths=[
+            28 * mm,
+            62 * mm,
+            28 * mm,
+            62 * mm,
+        ],
     )
 
-    info_table.setStyle(
+    details_table.setStyle(
         TableStyle([
-            (
-                "BACKGROUND",
-                (0, 0),
-                (0, -1),
-                colors.HexColor("#F0F3F7"),
-            ),
-            (
-                "TEXTCOLOR",
-                (0, 0),
-                (-1, -1),
-                colors.HexColor("#263445"),
-            ),
-            (
-                "FONTNAME",
-                (0, 0),
-                (0, -1),
-                "Helvetica-Bold",
-            ),
-            (
-                "FONTNAME",
-                (1, 0),
-                (1, -1),
-                "Helvetica",
-            ),
-            (
-                "FONTSIZE",
-                (0, 0),
-                (-1, -1),
-                9,
-            ),
-            (
-                "GRID",
-                (0, 0),
-                (-1, -1),
-                0.5,
-                colors.HexColor("#D5DCE5"),
-            ),
-            (
-                "VALIGN",
-                (0, 0),
-                (-1, -1),
-                "MIDDLE",
-            ),
-            (
-                "LEFTPADDING",
-                (0, 0),
-                (-1, -1),
-                8,
-            ),
-            (
-                "RIGHTPADDING",
-                (0, 0),
-                (-1, -1),
-                8,
-            ),
-            (
-                "TOPPADDING",
-                (0, 0),
-                (-1, -1),
-                7,
-            ),
-            (
-                "BOTTOMPADDING",
-                (0, 0),
-                (-1, -1),
-                7,
-            ),
+            ("BACKGROUND", (0, 0), (0, -1), light_gray),
+            ("BACKGROUND", (2, 0), (2, -1), light_gray),
+            ("GRID", (0, 0), (-1, -1), 0.5, border),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 7),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 7),
+            ("TOPPADDING", (0, 0), (-1, -1), 9),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
         ])
     )
 
-    story.append(info_table)
-    story.append(Spacer(1, 8 * mm))
+    story.append(details_table)
 
     # -----------------------------------------------------
-    # ACADEMIC PERFORMANCE
+    # EXAMINATION RESULTS
     # -----------------------------------------------------
 
     story.append(
         Paragraph(
-            "ACADEMIC PERFORMANCE",
-            heading_style,
+            "SUBJECT-WISE ACADEMIC RESULTS",
+            section_style,
         )
     )
 
+    table_data = [[
+        "S. No.",
+        "Subject",
+        "Marks Obtained",
+        "Total Marks",
+        "Percentage",
+    ]]
+
     if student_results.empty:
 
-        story.append(
-            Paragraph(
-                "No examination records available.",
-                normal_style,
-            )
-        )
+        table_data.append([
+            "-",
+            "No examination records available",
+            "-",
+            "-",
+            "-",
+        ])
 
     else:
 
-        table_data = [
-            [
-                "Subject",
-                "Obtained",
-                "Total",
-                "Percentage",
-            ]
-        ]
-
-        for _, row in student_results.iterrows():
-
-            subject = safe_pdf_text(
-                row.get("subject", "N/A")
-            )
+        for index, (_, row) in enumerate(
+            student_results.iterrows(),
+            start=1,
+        ):
 
             marks = pd.to_numeric(
-                row.get("marks", 0),
+                row.get("marks", pd.NA),
                 errors="coerce",
             )
 
@@ -427,191 +565,232 @@ def generate_pdf_report(student_info, student_results, report_month):
             )
 
             percentage = pd.to_numeric(
-                row.get("percentage", 0),
+                row.get("percentage", pd.NA),
                 errors="coerce",
             )
 
-            marks_text = (
-                f"{marks:.1f}"
-                if pd.notna(marks)
-                else "N/A"
-            )
-
-            total_text = (
-                f"{total:.1f}"
-                if pd.notna(total)
-                else "N/A"
-            )
-
-            percentage_text = (
-                f"{percentage:.1f}%"
-                if pd.notna(percentage)
-                else "N/A"
-            )
+            if pd.notna(marks) and pd.notna(total) and total > 0:
+                percentage = marks / total * 100
 
             table_data.append([
-                Paragraph(subject, normal_style),
-                marks_text,
-                total_text,
-                percentage_text,
+                str(index),
+                Paragraph(
+                    pdf_text(row.get("subject", "N/A")),
+                    normal_style,
+                ),
+                f"{marks:.1f}" if pd.notna(marks) else "N/A",
+                f"{total:.1f}" if pd.notna(total) else "N/A",
+                f"{percentage:.1f}%" if pd.notna(percentage) else "N/A",
             ])
 
-        # Overall marks.
-        has_total = "total" in student_results.columns
+    if (
+        not student_results.empty
+        and performance["total"] > 0
+    ):
+        table_data.append([
+            "",
+            "OVERALL RESULT",
+            f"{performance['obtained']:.1f}",
+            f"{performance['total']:.1f}",
+            f"{performance['percentage']:.1f}%",
+        ])
 
-        if has_total and "marks" in student_results.columns:
+    marks_table = Table(
+        table_data,
+        colWidths=[
+            17 * mm,
+            62 * mm,
+            34 * mm,
+            34 * mm,
+            33 * mm,
+        ],
+        repeatRows=1,
+    )
 
-            obtained = pd.to_numeric(
-                student_results["marks"],
-                errors="coerce",
-            ).sum()
+    marks_table.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), navy),
+            ("TEXTCOLOR", (0, 0), (-1, 0), white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 8),
+            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+            ("FONTSIZE", (0, 1), (-1, -1), 8),
+            ("TEXTCOLOR", (0, 1), (-1, -1), dark_gray),
+            ("ALIGN", (0, 0), (0, -1), "CENTER"),
+            ("ALIGN", (2, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("GRID", (0, 0), (-1, -1), 0.5, border),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+            ("TOPPADDING", (0, 0), (-1, -1), 9),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+        ])
+    )
 
-            maximum = pd.to_numeric(
-                student_results["total"],
-                errors="coerce",
-            ).sum(min_count=1)
-
-            if pd.notna(maximum) and maximum > 0:
-
-                overall_percentage = (
-                    obtained / maximum
-                ) * 100
-
-                table_data.append([
-                    "OVERALL TOTAL",
-                    f"{obtained:.1f}",
-                    f"{maximum:.1f}",
-                    f"{overall_percentage:.1f}%",
-                ])
-
-        results_table = Table(
-            table_data,
-            colWidths=[
-                65 * mm,
-                35 * mm,
-                35 * mm,
-                50 * mm,
-            ],
-            repeatRows=1,
-        )
-
-        results_table.setStyle(
+    if (
+        not student_results.empty
+        and performance["total"] > 0
+    ):
+        marks_table.setStyle(
             TableStyle([
-                (
-                    "BACKGROUND",
-                    (0, 0),
-                    (-1, 0),
-                    colors.HexColor("#233755"),
-                ),
-                (
-                    "TEXTCOLOR",
-                    (0, 0),
-                    (-1, 0),
-                    colors.white,
-                ),
-                (
-                    "FONTNAME",
-                    (0, 0),
-                    (-1, 0),
-                    "Helvetica-Bold",
-                ),
-                (
-                    "FONTNAME",
-                    (0, 1),
-                    (-1, -1),
-                    "Helvetica",
-                ),
-                (
-                    "FONTSIZE",
-                    (0, 0),
-                    (-1, -1),
-                    8,
-                ),
-                (
-                    "ALIGN",
-                    (1, 1),
-                    (-1, -1),
-                    "CENTER",
-                ),
-                (
-                    "GRID",
-                    (0, 0),
-                    (-1, -1),
-                    0.5,
-                    colors.HexColor("#D5DCE5"),
-                ),
-                (
-                    "VALIGN",
-                    (0, 0),
-                    (-1, -1),
-                    "MIDDLE",
-                ),
-                (
-                    "LEFTPADDING",
-                    (0, 0),
-                    (-1, -1),
-                    7,
-                ),
-                (
-                    "RIGHTPADDING",
-                    (0, 0),
-                    (-1, -1),
-                    7,
-                ),
-                (
-                    "TOPPADDING",
-                    (0, 0),
-                    (-1, -1),
-                    7,
-                ),
-                (
-                    "BOTTOMPADDING",
-                    (0, 0),
-                    (-1, -1),
-                    7,
-                ),
+                ("BACKGROUND", (0, -1), (-1, -1), light_gray),
+                ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+                ("TEXTCOLOR", (0, -1), (-1, -1), navy),
+                ("LINEABOVE", (0, -1), (-1, -1), 1, navy),
             ])
         )
 
-        if table_data[-1][0] == "OVERALL TOTAL":
-
-            results_table.setStyle(
-                TableStyle([
-                    (
-                        "BACKGROUND",
-                        (0, -1),
-                        (-1, -1),
-                        colors.HexColor("#EAF0F7"),
-                    ),
-                    (
-                        "FONTNAME",
-                        (0, -1),
-                        (-1, -1),
-                        "Helvetica-Bold",
-                    ),
-                ])
-            )
-
-        story.append(results_table)
+    story.append(marks_table)
 
     # -----------------------------------------------------
-    # PDF FOOTER
+    # RESULT SUMMARY
     # -----------------------------------------------------
 
-    story.append(Spacer(1, 12 * mm))
+    story.append(
+        Paragraph(
+            "RESULT SUMMARY",
+            section_style,
+        )
+    )
+
+    percentage_text = (
+        f"{performance['percentage']:.1f}%"
+        if performance["subjects"]
+        else "N/A"
+    )
+
+    obtained_text = (
+        f"{performance['obtained']:.1f}"
+        if performance["subjects"]
+        else "N/A"
+    )
+
+    total_text = (
+        f"{performance['total']:.1f}"
+        if performance["total"]
+        else "N/A"
+    )
+
+    summary_data = [
+        [
+            Paragraph("<b>Obtained Marks</b>", normal_style),
+            Paragraph("<b>Total Marks</b>", normal_style),
+            Paragraph("<b>Overall Percentage</b>", normal_style),
+            Paragraph("<b>Subjects</b>", normal_style),
+        ],
+        [
+            obtained_text,
+            total_text,
+            percentage_text,
+            str(performance["subjects"]),
+        ],
+    ]
+
+    summary_table = Table(
+        summary_data,
+        colWidths=[45 * mm] * 4,
+    )
+
+    summary_table.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), light_gray),
+            ("TEXTCOLOR", (0, 0), (-1, -1), navy),
+            ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 1), (-1, 1), 11),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("GRID", (0, 0), (-1, -1), 0.5, border),
+            ("TOPPADDING", (0, 0), (-1, -1), 9),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+        ])
+    )
+
+    story.append(summary_table)
+
+    # -----------------------------------------------------
+    # SIGNATURE SECTION
+    # -----------------------------------------------------
+
+    story.append(Spacer(1, 25 * mm))
+
+    signature_data = [[
+        Paragraph(
+            "_________________________<br/>"
+            "<b>Class Teacher</b>",
+            ParagraphStyle(
+                "TeacherSignature",
+                parent=normal_style,
+                alignment=TA_CENTER,
+            ),
+        ),
+        Paragraph(
+            "_________________________<br/>"
+            "<b>Principal / Authorized Signatory</b>",
+            ParagraphStyle(
+                "PrincipalSignature",
+                parent=normal_style,
+                alignment=TA_CENTER,
+            ),
+        ),
+    ]]
+
+    signature_table = Table(
+        signature_data,
+        colWidths=[90 * mm, 90 * mm],
+    )
+
+    signature_table.setStyle(
+        TableStyle([
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ])
+    )
+
+    story.append(signature_table)
+
+    # -----------------------------------------------------
+    # PAGE FOOTER
+    # -----------------------------------------------------
 
     generated_time = datetime.now().strftime(
         "%d %B %Y, %I:%M %p"
     )
 
-    story.append(
-        Paragraph(
-            f"<font color='#78818D'>Generated: {generated_time}</font>",
-            normal_style,
-        )
-    )
+    def draw_footer(canvas, doc):
+        canvas.saveState()
 
-    document.build(story)
+        canvas.setStrokeColor(border)
+        canvas.setLineWidth(0.5)
+
+        canvas.line(
+            15 * mm,
+            15 * mm,
+            page_width - 15 * mm,
+            15 * mm,
+        )
+
+        canvas.setFont("Helvetica", 7.5)
+        canvas.setFillColor(gray)
+
+        canvas.drawString(
+            15 * mm,
+            10 * mm,
+            f"Generated: {generated_time}",
+        )
+
+        canvas.drawRightString(
+            page_width - 15 * mm,
+            10 * mm,
+            f"Page {doc.page}",
+        )
+
+        canvas.restoreState()
+
+    document.build(
+        story,
+        onFirstPage=draw_footer,
+        onLaterPages=draw_footer,
+    )
 
     buffer.seek(0)
 
@@ -622,8 +801,13 @@ def generate_pdf_report(student_info, student_results, report_month):
 # LOAD DATA
 # =========================================================
 
-students = get_students()
-results = get_results()
+try:
+    students = get_students()
+    results = get_results()
+
+except Exception as error:
+    st.error(f"Unable to load student records: {error}")
+    st.stop()
 
 total_students = len(students)
 total_results = len(results)
@@ -642,10 +826,28 @@ total_classes = (
 
 
 # =========================================================
-# DASHBOARD METRICS
+# PAGE HEADER
 # =========================================================
 
-st.markdown("### Academic Overview")
+st.markdown(
+    """
+    <div class="page-header">
+        <h1>Students & Academic Records</h1>
+        <p>
+            Manage student information, examination marks,
+            academic performance and student reports.
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+# =========================================================
+# OVERVIEW
+# =========================================================
+
+st.subheader("Academic Overview")
 
 m1, m2, m3, m4 = st.columns(4)
 
@@ -676,15 +878,17 @@ tab_list, tab_profile, tab_add, tab_import, tab_results = st.tabs([
 
 with tab_list:
 
-    st.markdown("### Student Directory")
-    st.caption("View, search and manage registered students.")
+    st.subheader("Student Directory")
+
+    st.markdown(
+        '<p class="section-description">Search and manage registered students.</p>',
+        unsafe_allow_html=True,
+    )
 
     if students.empty:
-
         st.info("No students registered yet.")
 
     else:
-
         search = st.text_input(
             "Search students",
             placeholder="Search by name, roll number or class...",
@@ -693,27 +897,21 @@ with tab_list:
 
         filtered = students.copy()
 
-        if search.strip():
+        searchable_columns = [
+            column
+            for column in ["name", "roll_no", "class_name"]
+            if column in filtered.columns
+        ]
 
-            mask = (
-                filtered["name"].astype(str).str.contains(
+        if search.strip() and searchable_columns:
+            mask = pd.Series(False, index=filtered.index)
+
+            for column in searchable_columns:
+                mask |= filtered[column].astype(str).str.contains(
                     search,
                     case=False,
                     na=False,
                 )
-                |
-                filtered["roll_no"].astype(str).str.contains(
-                    search,
-                    case=False,
-                    na=False,
-                )
-                |
-                filtered["class_name"].astype(str).str.contains(
-                    search,
-                    case=False,
-                    na=False,
-                )
-            )
 
             filtered = filtered[mask]
 
@@ -725,62 +923,56 @@ with tab_list:
             filtered,
             hide_index=True,
             width="stretch",
-            height=380,
+            height=350,
             column_config={
-                "roll_no": st.column_config.TextColumn(
-                    "Roll Number"
-                ),
-                "name": st.column_config.TextColumn(
-                    "Student Name"
-                ),
-                "class_name": st.column_config.TextColumn(
-                    "Class"
-                ),
-                "email": st.column_config.TextColumn(
-                    "Email"
-                ),
+                "roll_no": st.column_config.TextColumn("Roll Number"),
+                "name": st.column_config.TextColumn("Student Name"),
+                "class_name": st.column_config.TextColumn("Class"),
+                "email": st.column_config.TextColumn("Email"),
             },
         )
 
-        st.divider()
+        with st.expander("Delete Student"):
 
-        st.markdown("### Delete Student")
+            if "roll_no" in students.columns:
 
-        with st.form("delete_student_form"):
+                with st.form("delete_student_form"):
 
-            roll_to_delete = st.selectbox(
-                "Select student",
-                students["roll_no"].astype(str).tolist(),
-            )
-
-            confirm_delete = st.checkbox(
-                "I confirm that I want to delete this student."
-            )
-
-            delete_button = st.form_submit_button(
-                "Delete Student",
-                type="primary",
-            )
-
-            if delete_button:
-
-                if not confirm_delete:
-
-                    st.warning(
-                        "Please confirm before deleting."
+                    roll_to_delete = st.selectbox(
+                        "Select student",
+                        students["roll_no"].astype(str).tolist(),
                     )
 
-                else:
-
-                    student_service.delete_student(
-                        roll_to_delete
+                    confirm_delete = st.checkbox(
+                        "I confirm that I want to delete this student."
                     )
 
-                    st.success(
-                        f"Student {roll_to_delete} deleted."
+                    delete_button = st.form_submit_button(
+                        "Delete Student",
+                        type="primary",
                     )
 
-                    st.rerun()
+                    if delete_button:
+
+                        if not confirm_delete:
+                            st.warning("Please confirm before deleting.")
+
+                        else:
+                            try:
+                                student_service.delete_student(
+                                    roll_to_delete
+                                )
+
+                                st.success(
+                                    f"Student {roll_to_delete} deleted successfully."
+                                )
+
+                                st.rerun()
+
+                            except Exception as error:
+                                st.error(
+                                    f"Unable to delete student: {error}"
+                                )
 
 
 # =========================================================
@@ -789,25 +981,26 @@ with tab_list:
 
 with tab_profile:
 
-    st.markdown("### Student Profile & Performance")
+    st.subheader("Student Profile")
 
-    st.caption(
-        "Review student information and academic results."
+    st.markdown(
+        '<p class="section-description">View student details, subject results and download an academic marksheet.</p>',
+        unsafe_allow_html=True,
     )
 
     if students.empty:
+        st.info("Add students to access their profiles.")
 
-        st.info(
-            "Add students to access their profiles."
-        )
+    elif not {"roll_no", "name"}.issubset(students.columns):
+        st.error("Student records must contain roll_no and name columns.")
 
     else:
 
         search_col, select_col = st.columns([1, 2])
 
         search_query = search_col.text_input(
-            "Search student",
-            placeholder="Enter name or roll number",
+            "Find student",
+            placeholder="Search name or roll number",
             key="profile_search",
         )
 
@@ -832,10 +1025,7 @@ with tab_profile:
             filtered = filtered[mask]
 
         if filtered.empty:
-
-            st.warning(
-                "No matching students found."
-            )
+            st.warning("No matching students found.")
 
         else:
 
@@ -850,7 +1040,7 @@ with tab_profile:
                 options,
             )
 
-            selected_roll = selected.split(" - ")[0]
+            selected_roll = selected.split(" - ", 1)[0]
 
             student_info = filtered[
                 filtered["roll_no"].astype(str) == selected_roll
@@ -871,63 +1061,71 @@ with tab_profile:
             ):
 
                 student_results = results[
-                    results["name"] == student_info["name"]
+                    results["name"].astype(str)
+                    == str(student_info["name"])
                 ].copy()
 
             else:
-
                 student_results = results.iloc[0:0].copy()
+
+            performance = calculate_performance(student_results)
 
             st.divider()
 
             st.markdown(
-                f"### {student_info['name']}"
+                f"""
+                <div class="profile-heading">
+                    {escape(str(student_info.get("name", "Student")))}
+                </div>
+                <div class="profile-subtitle">
+                    Roll Number: {escape(str(student_info.get("roll_no", "N/A")))}
+                    &nbsp; | &nbsp;
+                    Class: {escape(str(student_info.get("class_name", "N/A")))}
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
 
-            st.caption(
-                f"Roll Number: {student_info['roll_no']} | "
-                f"Class: {student_info['class_name']}"
-            )
+            st.write("")
 
             p1, p2, p3, p4 = st.columns(4)
 
             p1.metric(
-                "Roll Number",
-                student_info["roll_no"],
+                "Obtained Marks",
+                (
+                    f"{performance['obtained']:.1f}"
+                    if performance["subjects"]
+                    else "N/A"
+                ),
             )
 
             p2.metric(
-                "Class",
-                student_info["class_name"],
+                "Total Marks",
+                (
+                    f"{performance['total']:.1f}"
+                    if performance["total"]
+                    else "N/A"
+                ),
             )
 
             p3.metric(
-                "Email",
-                student_info["email"] or "Not provided",
-            )
-
-            avg = (
-                student_results["percentage"].mean()
-                if not student_results.empty
-                else 0
+                "Overall Percentage",
+                (
+                    f"{performance['percentage']:.1f}%"
+                    if performance["subjects"]
+                    else "N/A"
+                ),
             )
 
             p4.metric(
-                "Average Marks",
-                (
-                    f"{avg:.1f}%"
-                    if not student_results.empty
-                    else "N/A"
-                ),
+                "Subjects",
+                performance["subjects"],
             )
 
             st.divider()
 
             if student_results.empty:
-
-                st.info(
-                    "No examination records found for this student."
-                )
+                st.info("No examination records found for this student.")
 
             else:
 
@@ -935,7 +1133,7 @@ with tab_profile:
 
                 with left:
 
-                    st.markdown("#### Subject-wise Results")
+                    st.markdown("#### Subject Results")
 
                     result_columns = [
                         column
@@ -953,9 +1151,7 @@ with tab_profile:
                         hide_index=True,
                         width="stretch",
                         column_config={
-                            "subject": st.column_config.TextColumn(
-                                "Subject"
-                            ),
+                            "subject": st.column_config.TextColumn("Subject"),
                             "marks": st.column_config.NumberColumn(
                                 "Obtained Marks",
                                 format="%.1f",
@@ -975,7 +1171,7 @@ with tab_profile:
 
                 with right:
 
-                    st.markdown("#### Performance Breakdown")
+                    st.markdown("#### Performance")
 
                     if (
                         "subject" in student_results.columns
@@ -996,35 +1192,32 @@ with tab_profile:
                         )
 
                         if not chart_data.empty:
-
                             st.bar_chart(
                                 chart_data.set_index("subject"),
                                 y="percentage",
-                                height=280,
+                                height=260,
                             )
-
                         else:
-
-                            st.info(
-                                "No valid performance data available."
-                            )
+                            st.info("No valid performance data available.")
 
                     else:
-
-                        st.info(
-                            "Subject or percentage data is unavailable."
-                        )
-
-                st.divider()
+                        st.info("Subject or percentage data is unavailable.")
 
             # -------------------------------------------------
-            # PDF REPORT
+            # PDF MARKSHEET
             # -------------------------------------------------
 
-            st.markdown("### Download Academic Report")
+            st.divider()
+
+            st.subheader("Academic Marksheet")
+
+            st.markdown(
+                '<p class="section-description">Generate a formal student academic result document.</p>',
+                unsafe_allow_html=True,
+            )
 
             report_month = st.selectbox(
-                "Report Month",
+                "Report Period",
                 [
                     "January",
                     "February",
@@ -1040,6 +1233,7 @@ with tab_profile:
                     "December",
                 ],
                 index=datetime.now().month - 1,
+                key="report_month",
             )
 
             pdf_data = generate_pdf_report(
@@ -1049,13 +1243,12 @@ with tab_profile:
             )
 
             st.download_button(
-                "Download Student Report (PDF)",
+                "Download Academic Marksheet (PDF)",
                 data=pdf_data,
-                file_name=(
-                    f"{selected_roll}_{report_month}_Report.pdf"
-                ),
+                file_name=f"{selected_roll}_{report_month}_Marksheet.pdf",
                 mime="application/pdf",
                 type="primary",
+                use_container_width=True,
             )
 
 
@@ -1065,10 +1258,11 @@ with tab_profile:
 
 with tab_add:
 
-    st.markdown("### Register New Student")
+    st.subheader("Register Student")
 
-    st.caption(
-        "Enter the student's information below."
+    st.markdown(
+        '<p class="section-description">Add a new student to the academic database.</p>',
+        unsafe_allow_html=True,
     )
 
     with st.form(
@@ -1104,21 +1298,17 @@ with tab_add:
         submitted = st.form_submit_button(
             "Save Student",
             type="primary",
-            width="stretch",
+            use_container_width=True,
         )
 
         if submitted:
 
             if not roll_no.strip() or not name.strip():
-
-                st.error(
-                    "Roll number and student name are required."
-                )
+                st.error("Roll number and student name are required.")
 
             else:
 
                 try:
-
                     student_service.add_student(
                         roll_no.strip(),
                         name.strip(),
@@ -1127,15 +1317,19 @@ with tab_add:
                     )
 
                     st.success(
-                        f"{name} registered successfully."
+                        f"{name.strip()} registered successfully."
                     )
 
                     st.rerun()
 
                 except sqlite3.IntegrityError:
-
                     st.error(
                         f"Roll number {roll_no} already exists."
+                    )
+
+                except Exception as error:
+                    st.error(
+                        f"Unable to register student: {error}"
                     )
 
 
@@ -1145,10 +1339,11 @@ with tab_add:
 
 with tab_import:
 
-    st.markdown("### Bulk Student Import")
+    st.subheader("Import Students")
 
-    st.caption(
-        "Upload a CSV file to register multiple students at once."
+    st.markdown(
+        '<p class="section-description">Register multiple students using a CSV file.</p>',
+        unsafe_allow_html=True,
     )
 
     st.info(
@@ -1158,15 +1353,15 @@ with tab_import:
     uploaded_file = st.file_uploader(
         "Choose CSV File",
         type=["csv"],
+        key="student_csv_upload",
     )
 
     if uploaded_file:
 
         try:
-
             preview = pd.read_csv(uploaded_file)
 
-            st.markdown("#### File Preview")
+            st.markdown("#### Import Preview")
 
             st.dataframe(
                 preview.head(10),
@@ -1178,34 +1373,53 @@ with tab_import:
                 f"Total records in file: {len(preview)}"
             )
 
-            uploaded_file.seek(0)
+            missing_columns = {
+                "roll_no",
+                "name",
+                "class_name",
+                "email",
+            } - set(preview.columns)
 
-            if st.button(
-                "Import Students",
-                type="primary",
-            ):
+            if missing_columns:
 
-                try:
+                st.error(
+                    "Missing required columns: "
+                    + ", ".join(sorted(missing_columns))
+                )
 
-                    added = student_service.import_students_from_csv(
-                        uploaded_file
-                    )
+            else:
 
-                    st.success(
-                        f"Successfully imported {added} students."
-                    )
+                if st.button(
+                    "Import Students",
+                    type="primary",
+                    use_container_width=True,
+                ):
 
-                    st.rerun()
+                    uploaded_file.seek(0)
 
-                except (
-                    ValueError,
-                    sqlite3.IntegrityError,
-                ) as error:
+                    try:
+                        added = student_service.import_students_from_csv(
+                            uploaded_file
+                        )
 
-                    st.error(str(error))
+                        st.success(
+                            f"Successfully imported {added} students."
+                        )
+
+                        st.rerun()
+
+                    except (
+                        ValueError,
+                        sqlite3.IntegrityError,
+                    ) as error:
+                        st.error(str(error))
+
+                    except Exception as error:
+                        st.error(
+                            f"Unable to import students: {error}"
+                        )
 
         except Exception as error:
-
             st.error(
                 f"Unable to read CSV file: {error}"
             )
@@ -1217,10 +1431,11 @@ with tab_import:
 
 with tab_results:
 
-    st.markdown("### Examination & Marks Management")
+    st.subheader("Examination & Marks")
 
-    st.caption(
-        "Record examination results and manage subject-wise marks."
+    st.markdown(
+        '<p class="section-description">Record examination results and review subject-wise marks.</p>',
+        unsafe_allow_html=True,
     )
 
     current_students = get_students()
@@ -1229,6 +1444,12 @@ with tab_results:
 
         st.info(
             "Register students before adding examination results."
+        )
+
+    elif not {"roll_no", "name"}.issubset(current_students.columns):
+
+        st.error(
+            "Student records must contain roll_no and name columns."
         )
 
     else:
@@ -1273,29 +1494,24 @@ with tab_results:
             submitted = st.form_submit_button(
                 "Save Examination Result",
                 type="primary",
-                width="stretch",
+                use_container_width=True,
             )
 
             if submitted:
 
                 if not subject.strip():
-
-                    st.error(
-                        "Please enter a subject name."
-                    )
+                    st.error("Please enter a subject name.")
 
                 elif marks > total:
-
                     st.error(
                         "Obtained marks cannot exceed total marks."
                     )
 
                 else:
 
-                    selected_roll = student.split(" - ")[0]
+                    selected_roll = student.split(" - ", 1)[0]
 
                     try:
-
                         student_service.add_result(
                             selected_roll,
                             subject.strip(),
@@ -1310,22 +1526,19 @@ with tab_results:
                         st.rerun()
 
                     except Exception as error:
-
                         st.error(
                             f"Unable to save examination result: {error}"
                         )
 
     st.divider()
 
-    st.markdown("### Examination Records")
+    st.markdown("#### Examination Records")
 
     current_results = get_results()
 
     if current_results.empty:
 
-        st.info(
-            "No examination records available."
-        )
+        st.info("No examination records available.")
 
     else:
 
@@ -1360,6 +1573,5 @@ with tab_results:
 st.divider()
 
 st.caption(
-    f"Academic Management System | "
-    f"Last refreshed: {datetime.now().strftime('%d %B %Y, %I:%M %p')}"
+    "Smart Teacher Assistant | Student & Academic Management"
 )
