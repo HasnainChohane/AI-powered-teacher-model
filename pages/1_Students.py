@@ -1,4 +1,3 @@
-
 import sqlite3
 from datetime import datetime
 from io import BytesIO
@@ -6,10 +5,9 @@ from xml.sax.saxutils import escape
 
 import pandas as pd
 import streamlit as st
-from reportlab.lib.enums import TA_RIGHT
 
+from reportlab.lib.enums import TA_RIGHT, TA_CENTER, TA_LEFT
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
@@ -40,8 +38,6 @@ create_tables()
 
 # =========================================================
 # GLOBAL THEME
-# Read the theme selected on Home.py.
-# Do not create another theme selector on this page.
 # =========================================================
 
 theme = st.session_state.get("dashboard_theme", "Light")
@@ -61,124 +57,304 @@ else:
 
 
 # =========================================================
-# UI STYLING
+# COMPLETE PAGE UI STYLING
 # =========================================================
 
 st.markdown(
     f"""
     <style>
-    .stApp {{
-        background-color: {BG};
-        color: {TEXT};
+    :root {{
+        --bg: {BG};
+        --card: {CARD};
+        --text: {TEXT};
+        --muted: {MUTED};
+        --border: {BORDER};
+        --primary: #3B82F6;
     }}
 
-    [data-testid="stSidebar"] {{
-        background-color: {CARD};
-        border-right: 1px solid {BORDER};
+    .stApp {{
+        background: var(--bg);
+        color: var(--text);
+    }}
+
+    .main .block-container {{
+        max-width: 1500px;
+        padding-top: 1.5rem;
+        padding-bottom: 3rem;
     }}
 
     [data-testid="stHeader"] {{
-        background-color: {BG};
+        background: var(--bg);
     }}
 
-    .block-container {{
-        max-width: 1450px;
-        padding-top: 1.7rem;
-        padding-bottom: 2.5rem;
+    [data-testid="stSidebar"] {{
+        background: var(--card);
+        border-right: 1px solid var(--border);
     }}
 
-    h1, h2, h3, h4, p, label {{
-        color: {TEXT};
+    [data-testid="stSidebar"] * {{
+        color: var(--text);
+    }}
+
+    h1, h2, h3, h4, h5, p, label {{
+        color: var(--text);
     }}
 
     .page-header {{
-        background: {CARD};
-        border: 1px solid {BORDER};
-        border-radius: 14px;
-        padding: 23px 25px;
-        margin-bottom: 22px;
+        background: linear-gradient(120deg, {CARD}, {BG});
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 28px 30px;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.04);
     }}
 
     .page-header h1 {{
-        font-size: 27px;
-        font-weight: 750;
-        margin: 0 0 6px 0;
-        color: {TEXT};
+        font-size: 29px;
+        font-weight: 800;
+        margin: 0 0 8px 0;
+        color: var(--text);
     }}
 
     .page-header p {{
-        color: {MUTED};
-        font-size: 13px;
+        font-size: 14px;
         margin: 0;
+        color: var(--muted);
     }}
 
     .section-description {{
-        color: {MUTED};
+        color: var(--muted) !important;
         font-size: 13px;
-        margin-top: -7px;
-        margin-bottom: 16px;
+        margin-top: -5px;
+        margin-bottom: 18px;
     }}
 
-    div[data-testid="stMetric"] {{
-        background: {CARD};
-        border: 1px solid {BORDER};
-        border-radius: 12px;
-        padding: 15px 17px;
-    }}
+    /* SUMMARY CARDS */
 
-    div[data-testid="stMetricLabel"] {{
-        color: {MUTED};
-        font-size: 13px;
-    }}
-
-    div[data-testid="stMetricValue"] {{
-        color: {TEXT};
-        font-size: 25px;
-        font-weight: 750;
-    }}
-
-    div[data-testid="stForm"] {{
-        background: {CARD};
-        border: 1px solid {BORDER};
-        border-radius: 12px;
+    .summary-card {{
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
         padding: 20px;
+        min-height: 135px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+        transition: all 0.2s ease;
+    }}
+
+    .summary-card:hover {{
+        transform: translateY(-3px);
+        border-color: var(--primary);
+        box-shadow: 0 7px 20px rgba(59,130,246,0.10);
+    }}
+
+    .summary-label {{
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 13px;
+    }}
+
+    .summary-value {{
+        color: var(--text);
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.2;
+    }}
+
+    .summary-caption {{
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 9px;
+    }}
+
+    /* NAVIGATION TABS */
+
+    div[data-testid="stTabs"] {{
+        margin-top: 22px;
+    }}
+
+    div[data-testid="stTabs"] [role="tablist"] {{
+        display: flex;
+        gap: 8px;
+        border-bottom: 1px solid var(--border);
+        padding: 8px 5px;
+        background: var(--card);
+        border-radius: 13px 13px 0 0;
     }}
 
     div[data-testid="stTabs"] button {{
+        border-radius: 9px;
+        padding: 11px 17px;
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 650;
+        color: var(--muted);
+        transition: all 0.2s ease;
     }}
 
+    div[data-testid="stTabs"] button:hover {{
+        background: rgba(59,130,246,0.10);
+        color: var(--primary);
+    }}
+
+    div[data-testid="stTabs"] button[aria-selected="true"] {{
+        background: var(--primary);
+        color: white;
+    }}
+
+    /* INPUTS */
+
+    .stTextInput input,
+    .stNumberInput input,
+    .stDateInput input,
+    .stTimeInput input,
+    .stTextArea textarea {{
+        background: var(--card) !important;
+        color: var(--text) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 9px !important;
+        min-height: 43px;
+    }}
+
+    .stTextInput input::placeholder,
+    .stTextArea textarea::placeholder {{
+        color: var(--muted) !important;
+        opacity: 0.8;
+    }}
+
+    div[data-baseweb="select"] > div {{
+        background: var(--card) !important;
+        color: var(--text) !important;
+        border-color: var(--border) !important;
+        border-radius: 9px !important;
+    }}
+
+    div[data-baseweb="select"] span {{
+        color: var(--text) !important;
+    }}
+
+    /* FORMS */
+
+    div[data-testid="stForm"] {{
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 23px;
+    }}
+
+    /* BUTTONS */
+
+    .stButton > button,
+    .stDownloadButton > button,
+    .stFormSubmitButton > button {{
+        border-radius: 9px;
+        min-height: 42px;
+        font-weight: 650;
+        transition: all 0.2s ease;
+    }}
+
+    .stButton > button:hover,
+    .stDownloadButton > button:hover {{
+        border-color: var(--primary);
+        color: var(--primary);
+    }}
+
+    /* CSV UPLOAD */
+
+    [data-testid="stFileUploader"] {{
+        background: var(--card);
+        border: 1px dashed var(--primary);
+        border-radius: 13px;
+        padding: 15px;
+    }}
+
+    [data-testid="stFileUploader"] section {{
+        background: transparent;
+    }}
+
+    /* METRICS */
+
+    div[data-testid="stMetric"] {{
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        padding: 17px;
+    }}
+
+    div[data-testid="stMetricLabel"] {{
+        color: var(--muted) !important;
+    }}
+
+    div[data-testid="stMetricValue"] {{
+        color: var(--text) !important;
+        font-weight: 800;
+    }}
+
+    /* TABLES */
+
     div[data-testid="stDataFrame"] {{
-        border: 1px solid {BORDER};
-        border-radius: 10px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
         overflow: hidden;
     }}
 
-    [data-testid="stVerticalBlockBorderWrapper"] {{
-        background: {CARD};
-        border-color: {BORDER};
+    /* EXPANDERS */
+
+    [data-testid="stExpander"] {{
+        background: var(--card);
+        border: 1px solid var(--border);
         border-radius: 12px;
     }}
 
+    div[data-testid="stVerticalBlockBorderWrapper"] {{
+        background: var(--card);
+        border-color: var(--border);
+        border-radius: 13px;
+    }}
+
+    /* PROFILE */
+
     .profile-heading {{
-        font-size: 21px;
-        font-weight: 750;
-        color: {TEXT};
-        margin-bottom: 4px;
+        color: var(--text);
+        font-size: 24px;
+        font-weight: 800;
+        margin-bottom: 5px;
     }}
 
     .profile-subtitle {{
-        color: {MUTED};
+        color: var(--muted);
         font-size: 13px;
     }}
 
-    .stButton > button,
-    .stDownloadButton > button {{
-        border-radius: 8px;
-        font-weight: 600;
+    [data-testid="stCaptionContainer"] {{
+        color: var(--muted);
     }}
 
+    hr {{
+        border-color: var(--border);
+    }}
+
+    @media (max-width: 768px) {{
+        .page-header {{
+            padding: 20px;
+        }}
+
+        .page-header h1 {{
+            font-size: 23px;
+        }}
+
+        .summary-card {{
+            min-height: 115px;
+            padding: 15px;
+        }}
+
+        .summary-value {{
+            font-size: 24px;
+        }}
+
+        div[data-testid="stTabs"] [role="tablist"] {{
+            flex-wrap: wrap;
+        }}
+    }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -235,10 +411,8 @@ def normalize_results(data):
         )
 
     if "percentage" not in data.columns:
-
         if "marks" in data.columns and "total" in data.columns:
             valid_total = data["total"].where(data["total"] != 0)
-
             data["percentage"] = (
                 data["marks"] / valid_total
             ) * 100
@@ -254,9 +428,7 @@ def normalize_results(data):
 
 
 def get_results():
-    return normalize_results(
-        student_service.get_results()
-    )
+    return normalize_results(student_service.get_results())
 
 
 def safe_value(value):
@@ -316,7 +488,6 @@ def calculate_performance(student_results):
 
     else:
         total = 0
-
         percentage = pd.to_numeric(
             student_results["percentage"],
             errors="coerce",
@@ -331,13 +502,12 @@ def calculate_performance(student_results):
 
 
 # =========================================================
-# PROFESSIONAL ACADEMIC MARKSHEET PDF
+# PDF MARKSHEET GENERATOR
 # =========================================================
 
 def generate_pdf_report(student_info, student_results, report_month):
 
     buffer = BytesIO()
-
     page_width, page_height = A4
 
     document = SimpleDocTemplate(
@@ -401,81 +571,47 @@ def generate_pdf_report(student_info, student_results, report_month):
         textColor=dark_gray,
     )
 
-    small_style = ParagraphStyle(
-        "MarksheetSmall",
-        parent=normal_style,
-        fontSize=7.5,
-        leading=10,
-    )
-
     story = []
-
     performance = calculate_performance(student_results)
 
-    # -----------------------------------------------------
-    # REPORT HEADING
-    # -----------------------------------------------------
-
+    story.append(Spacer(1, 3 * mm))
+    story.append(
+        Paragraph("STUDENT ACADEMIC MARKSHEET", title_style)
+    )
+    story.append(
+        Paragraph("ACADEMIC PERFORMANCE RECORD", subtitle_style)
+    )
     story.append(Spacer(1, 3 * mm))
 
-    story.append(
+    heading_info = [[
         Paragraph(
-            "STUDENT ACADEMIC MARKSHEET",
-            title_style,
-        )
-    )
-
-    story.append(
+            f"<b>Report Period:</b> {pdf_text(report_month)}",
+            normal_style,
+        ),
         Paragraph(
-            "ACADEMIC PERFORMANCE RECORD",
-            subtitle_style,
-        )
-    )
-
-    story.append(Spacer(1, 3 * mm))
-
-    heading_info = [
-        [
-            Paragraph(
-                f"<b>Report Period:</b> {pdf_text(report_month)}",
-                normal_style,
+            f"<b>Issue Date:</b> {datetime.now().strftime('%d %B %Y')}",
+            ParagraphStyle(
+                "IssueDate",
+                parent=normal_style,
+                alignment=TA_RIGHT,
             ),
-            Paragraph(
-                f"<b>Issue Date:</b> {datetime.now().strftime('%d %B %Y')}",
-                ParagraphStyle(
-                    "IssueDate",
-                    parent=normal_style,
-                    alignment=TA_RIGHT,
-                ),
-            ),
-        ]
-    ]
+        ),
+    ]]
 
     heading_table = Table(
         heading_info,
         colWidths=[90 * mm, 90 * mm],
     )
 
-    heading_table.setStyle(
-        TableStyle([
-            ("LINEBELOW", (0, 0), (-1, -1), 1, navy),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("LEFTPADDING", (0, 0), (-1, -1), 2),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 2),
-        ])
-    )
+    heading_table.setStyle(TableStyle([
+        ("LINEBELOW", (0, 0), (-1, -1), 1, navy),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+    ]))
 
     story.append(heading_table)
 
-    # -----------------------------------------------------
-    # STUDENT DETAILS
-    # -----------------------------------------------------
-
     story.append(
-        Paragraph(
-            "STUDENT INFORMATION",
-            section_style,
-        )
+        Paragraph("STUDENT INFORMATION", section_style)
     )
 
     details = [
@@ -495,38 +631,24 @@ def generate_pdf_report(student_info, student_results, report_month):
 
     details_table = Table(
         details,
-        colWidths=[
-            28 * mm,
-            62 * mm,
-            28 * mm,
-            62 * mm,
-        ],
+        colWidths=[28 * mm, 62 * mm, 28 * mm, 62 * mm],
     )
 
-    details_table.setStyle(
-        TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), light_gray),
-            ("BACKGROUND", (2, 0), (2, -1), light_gray),
-            ("GRID", (0, 0), (-1, -1), 0.5, border),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 7),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 7),
-            ("TOPPADDING", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
-        ])
-    )
+    details_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, -1), light_gray),
+        ("BACKGROUND", (2, 0), (2, -1), light_gray),
+        ("GRID", (0, 0), (-1, -1), 0.5, border),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 7),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 7),
+        ("TOPPADDING", (0, 0), (-1, -1), 9),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+    ]))
 
     story.append(details_table)
 
-    # -----------------------------------------------------
-    # EXAMINATION RESULTS
-    # -----------------------------------------------------
-
     story.append(
-        Paragraph(
-            "SUBJECT-WISE ACADEMIC RESULTS",
-            section_style,
-        )
+        Paragraph("SUBJECT-WISE ACADEMIC RESULTS", section_style)
     )
 
     table_data = [[
@@ -538,22 +660,14 @@ def generate_pdf_report(student_info, student_results, report_month):
     ]]
 
     if student_results.empty:
-
         table_data.append([
-            "-",
-            "No examination records available",
-            "-",
-            "-",
-            "-",
+            "-", "No examination records available", "-", "-", "-"
         ])
-
     else:
-
         for index, (_, row) in enumerate(
             student_results.iterrows(),
             start=1,
         ):
-
             marks = pd.to_numeric(
                 row.get("marks", pd.NA),
                 errors="coerce",
@@ -583,10 +697,7 @@ def generate_pdf_report(student_info, student_results, report_month):
                 f"{percentage:.1f}%" if pd.notna(percentage) else "N/A",
             ])
 
-    if (
-        not student_results.empty
-        and performance["total"] > 0
-    ):
+    if not student_results.empty and performance["total"] > 0:
         table_data.append([
             "",
             "OVERALL RESULT",
@@ -597,78 +708,53 @@ def generate_pdf_report(student_info, student_results, report_month):
 
     marks_table = Table(
         table_data,
-        colWidths=[
-            17 * mm,
-            62 * mm,
-            34 * mm,
-            34 * mm,
-            33 * mm,
-        ],
+        colWidths=[17 * mm, 62 * mm, 34 * mm, 34 * mm, 33 * mm],
         repeatRows=1,
     )
 
-    marks_table.setStyle(
-        TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), navy),
-            ("TEXTCOLOR", (0, 0), (-1, 0), white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 8),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-            ("TEXTCOLOR", (0, 1), (-1, -1), dark_gray),
-            ("ALIGN", (0, 0), (0, -1), "CENTER"),
-            ("ALIGN", (2, 0), (-1, -1), "CENTER"),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("GRID", (0, 0), (-1, -1), 0.5, border),
-            ("LEFTPADDING", (0, 0), (-1, -1), 6),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-            ("TOPPADDING", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
-        ])
-    )
+    marks_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), navy),
+        ("TEXTCOLOR", (0, 0), (-1, 0), white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8),
+        ("TEXTCOLOR", (0, 1), (-1, -1), dark_gray),
+        ("ALIGN", (0, 0), (0, -1), "CENTER"),
+        ("ALIGN", (2, 0), (-1, -1), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("GRID", (0, 0), (-1, -1), 0.5, border),
+        ("LEFTPADDING", (0, 0), (-1, -1), 6),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 9),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+    ]))
 
-    if (
-        not student_results.empty
-        and performance["total"] > 0
-    ):
-        marks_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, -1), (-1, -1), light_gray),
-                ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
-                ("TEXTCOLOR", (0, -1), (-1, -1), navy),
-                ("LINEABOVE", (0, -1), (-1, -1), 1, navy),
-            ])
-        )
+    if not student_results.empty and performance["total"] > 0:
+        marks_table.setStyle(TableStyle([
+            ("BACKGROUND", (0, -1), (-1, -1), light_gray),
+            ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+            ("TEXTCOLOR", (0, -1), (-1, -1), navy),
+            ("LINEABOVE", (0, -1), (-1, -1), 1, navy),
+        ]))
 
     story.append(marks_table)
 
-    # -----------------------------------------------------
-    # RESULT SUMMARY
-    # -----------------------------------------------------
-
     story.append(
-        Paragraph(
-            "RESULT SUMMARY",
-            section_style,
-        )
+        Paragraph("RESULT SUMMARY", section_style)
     )
 
     percentage_text = (
         f"{performance['percentage']:.1f}%"
-        if performance["subjects"]
-        else "N/A"
+        if performance["subjects"] else "N/A"
     )
 
     obtained_text = (
         f"{performance['obtained']:.1f}"
-        if performance["subjects"]
-        else "N/A"
+        if performance["subjects"] else "N/A"
     )
 
     total_text = (
         f"{performance['total']:.1f}"
-        if performance["total"]
-        else "N/A"
+        if performance["total"] else "N/A"
     )
 
     summary_data = [
@@ -691,32 +777,24 @@ def generate_pdf_report(student_info, student_results, report_month):
         colWidths=[45 * mm] * 4,
     )
 
-    summary_table.setStyle(
-        TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), light_gray),
-            ("TEXTCOLOR", (0, 0), (-1, -1), navy),
-            ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 1), (-1, 1), 11),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("GRID", (0, 0), (-1, -1), 0.5, border),
-            ("TOPPADDING", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
-        ])
-    )
+    summary_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), light_gray),
+        ("TEXTCOLOR", (0, 0), (-1, -1), navy),
+        ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 1), (-1, 1), 11),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("GRID", (0, 0), (-1, -1), 0.5, border),
+        ("TOPPADDING", (0, 0), (-1, -1), 9),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+    ]))
 
     story.append(summary_table)
-
-    # -----------------------------------------------------
-    # SIGNATURE SECTION
-    # -----------------------------------------------------
-
     story.append(Spacer(1, 25 * mm))
 
     signature_data = [[
         Paragraph(
-            "_________________________<br/>"
-            "<b>Class Teacher</b>",
+            "_________________________<br/><b>Class Teacher</b>",
             ParagraphStyle(
                 "TeacherSignature",
                 parent=normal_style,
@@ -739,18 +817,12 @@ def generate_pdf_report(student_info, student_results, report_month):
         colWidths=[90 * mm, 90 * mm],
     )
 
-    signature_table.setStyle(
-        TableStyle([
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ])
-    )
+    signature_table.setStyle(TableStyle([
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+    ]))
 
     story.append(signature_table)
-
-    # -----------------------------------------------------
-    # PAGE FOOTER
-    # -----------------------------------------------------
 
     generated_time = datetime.now().strftime(
         "%d %B %Y, %I:%M %p"
@@ -758,7 +830,6 @@ def generate_pdf_report(student_info, student_results, report_month):
 
     def draw_footer(canvas, doc):
         canvas.saveState()
-
         canvas.setStrokeColor(border)
         canvas.setLineWidth(0.5)
 
@@ -793,10 +864,7 @@ def generate_pdf_report(student_info, student_results, report_month):
     )
 
     buffer.seek(0)
-
-    return buffer.getvalue()
-
-
+    return buffer.getvalue()    
 # =========================================================
 # LOAD DATA
 # =========================================================
@@ -813,10 +881,13 @@ total_students = len(students)
 total_results = len(results)
 
 average_performance = (
-    results["percentage"].mean()
+    pd.to_numeric(results["percentage"], errors="coerce").mean()
     if not results.empty and "percentage" in results.columns
     else 0
 )
+
+if pd.isna(average_performance):
+    average_performance = 0
 
 total_classes = (
     students["class_name"].nunique()
@@ -844,7 +915,7 @@ st.markdown(
 
 
 # =========================================================
-# OVERVIEW
+# ACADEMIC OVERVIEW
 # =========================================================
 
 st.subheader("Academic Overview")
@@ -881,7 +952,9 @@ with tab_list:
     st.subheader("Student Directory")
 
     st.markdown(
-        '<p class="section-description">Search and manage registered students.</p>',
+        '<p class="section-description">'
+        'Search and manage registered students.'
+        '</p>',
         unsafe_allow_html=True,
     )
 
@@ -984,7 +1057,9 @@ with tab_profile:
     st.subheader("Student Profile")
 
     st.markdown(
-        '<p class="section-description">View student details, subject results and download an academic marksheet.</p>',
+        '<p class="section-description">'
+        'View student details, subject results and download an academic marksheet.'
+        '</p>',
         unsafe_allow_html=True,
     )
 
@@ -1201,7 +1276,9 @@ with tab_profile:
                             st.info("No valid performance data available.")
 
                     else:
-                        st.info("Subject or percentage data is unavailable.")
+                        st.info(
+                            "Subject or percentage data is unavailable."
+                        )
 
             # -------------------------------------------------
             # PDF MARKSHEET
@@ -1212,7 +1289,9 @@ with tab_profile:
             st.subheader("Academic Marksheet")
 
             st.markdown(
-                '<p class="section-description">Generate a formal student academic result document.</p>',
+                '<p class="section-description">'
+                'Generate a formal student academic result document.'
+                '</p>',
                 unsafe_allow_html=True,
             )
 
@@ -1261,7 +1340,9 @@ with tab_add:
     st.subheader("Register Student")
 
     st.markdown(
-        '<p class="section-description">Add a new student to the academic database.</p>',
+        '<p class="section-description">'
+        'Add a new student to the academic database.'
+        '</p>',
         unsafe_allow_html=True,
     )
 
@@ -1342,7 +1423,9 @@ with tab_import:
     st.subheader("Import Students")
 
     st.markdown(
-        '<p class="section-description">Register multiple students using a CSV file.</p>',
+        '<p class="section-description">'
+        'Register multiple students using a CSV file.'
+        '</p>',
         unsafe_allow_html=True,
     )
 
@@ -1434,7 +1517,9 @@ with tab_results:
     st.subheader("Examination & Marks")
 
     st.markdown(
-        '<p class="section-description">Record examination results and review subject-wise marks.</p>',
+        '<p class="section-description">'
+        'Record examination results and review subject-wise marks.'
+        '</p>',
         unsafe_allow_html=True,
     )
 

@@ -3,7 +3,6 @@ import os
 import re
 import json
 import html
-import textwrap
 import tempfile
 from io import BytesIO
 
@@ -77,77 +76,447 @@ IS_DARK = st.session_state.get("dashboard_theme", "Light") == "Dark"
 
 if IS_DARK:
     BG = "#0E1117"
-    CARD = "#1B2230"
+    CARD = "#171E2B"
+    CARD_ALT = "#1D2736"
     TEXT = "#F1F5F9"
     MUTED = "#A0AEC0"
     BORDER = "#303B4D"
     PRIMARY = "#60A5FA"
     SECONDARY = "#26364D"
+    INPUT_BG = "#111827"
+    HOVER = "#26364B"
 else:
-    BG = "#F8FAFC"
+    BG = "#F7F8FA"
     CARD = "#FFFFFF"
+    CARD_ALT = "#F1F5F9"
     TEXT = "#172033"
     MUTED = "#64748B"
-    BORDER = "#E2E8F0"
+    BORDER = "#DCE2EA"
     PRIMARY = "#2563EB"
     SECONDARY = "#EAF2FF"
+    INPUT_BG = "#FFFFFF"
+    HOVER = "#EAF1FF"
 
+
+# =========================================================
+# THEME CSS
+# =========================================================
 
 st.markdown(
     f"""
 <style>
+
+:root {{
+    color-scheme: {"dark" if IS_DARK else "light"};
+}}
+
+/* -----------------------------------------
+   MAIN APPLICATION
+----------------------------------------- */
+
+.stApp,
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"] {{
+    background-color: {BG} !important;
+}}
+
+[data-testid="stMainBlockContainer"] {{
+    padding-top: 1.8rem;
+    padding-bottom: 3rem;
+}}
+
+/* -----------------------------------------
+   TEXT
+----------------------------------------- */
+
+h1, h2, h3, h4, h5, h6 {{
+    color: {TEXT} !important;
+}}
+
+p, li, label {{
+    color: {TEXT};
+}}
+
+[data-testid="stMarkdownContainer"] p {{
+    color: {TEXT};
+}}
+
+[data-testid="stCaptionContainer"] p {{
+    color: {MUTED} !important;
+}}
+
+small {{
+    color: {MUTED} !important;
+}}
+
+/* -----------------------------------------
+   HEADER
+----------------------------------------- */
+
 .teacher-header {{
-    background: {CARD};
+    background: {CARD} !important;
     border: 1px solid {BORDER};
     border-radius: 16px;
-    padding: 24px;
-    margin-bottom: 20px;
+    padding: 25px;
+    margin-bottom: 24px;
 }}
 
 .teacher-title {{
-    color: {TEXT};
+    color: {TEXT} !important;
     font-size: 29px;
     font-weight: 750;
     margin: 0;
 }}
 
 .teacher-subtitle {{
-    color: {MUTED};
+    color: {MUTED} !important;
     font-size: 14px;
+    line-height: 1.7;
     margin-top: 8px;
+    margin-bottom: 0;
 }}
+
+/* -----------------------------------------
+   CARDS
+----------------------------------------- */
 
 .teacher-card {{
-    background: {CARD};
+    background: {CARD} !important;
     border: 1px solid {BORDER};
     border-radius: 14px;
-    padding: 20px;
+    padding: 22px;
     margin-top: 12px;
+    color: {TEXT} !important;
 }}
 
+.teacher-card h3 {{
+    color: {TEXT} !important;
+}}
+
+.teacher-card p {{
+    color: {MUTED} !important;
+}}
+
+/* -----------------------------------------
+   SLIDES
+----------------------------------------- */
+
 .teacher-slide {{
-    background: {CARD};
+    background: {CARD} !important;
     border: 1px solid {BORDER};
     border-radius: 16px;
     padding: 26px;
     min-height: 250px;
+    color: {TEXT} !important;
 }}
 
 .teacher-slide h2 {{
-    color: {TEXT};
+    color: {TEXT} !important;
     font-size: 26px;
+    margin-top: 0;
 }}
 
 .teacher-slide li {{
-    color: {TEXT};
+    color: {TEXT} !important;
     font-size: 16px;
     line-height: 1.8;
+    margin-bottom: 8px;
 }}
 
 .teacher-muted {{
-    color: {MUTED};
+    color: {MUTED} !important;
     font-size: 13px;
 }}
+
+/* -----------------------------------------
+   SIDEBAR
+----------------------------------------- */
+
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] > div {{
+    background: {CARD} !important;
+}}
+
+[data-testid="stSidebar"] {{
+    border-right: 1px solid {BORDER};
+}}
+
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] span {{
+    color: {TEXT} !important;
+}}
+
+/* -----------------------------------------
+   INPUT LABELS
+----------------------------------------- */
+
+[data-testid="stWidgetLabel"] p,
+[data-testid="stWidgetLabel"] label,
+[data-testid="stWidgetLabel"] span {{
+    color: {TEXT} !important;
+    font-weight: 600;
+}}
+
+/* -----------------------------------------
+   TEXT INPUT
+----------------------------------------- */
+
+.stTextInput input,
+.stTextArea textarea,
+[data-baseweb="input"] input {{
+    background: {INPUT_BG} !important;
+    color: {TEXT} !important;
+    border-color: {BORDER} !important;
+    border-radius: 9px !important;
+    caret-color: {PRIMARY};
+}}
+
+.stTextInput input::placeholder,
+.stTextArea textarea::placeholder {{
+    color: {MUTED} !important;
+    opacity: 1 !important;
+}}
+
+/* -----------------------------------------
+   SELECTBOX
+----------------------------------------- */
+
+[data-baseweb="select"] > div {{
+    background: {INPUT_BG} !important;
+    color: {TEXT} !important;
+    border-color: {BORDER} !important;
+    border-radius: 9px !important;
+}}
+
+[data-baseweb="select"] input {{
+    color: {TEXT} !important;
+}}
+
+[data-baseweb="popover"],
+[data-baseweb="menu"] {{
+    background: {CARD} !important;
+    border: 1px solid {BORDER} !important;
+}}
+
+[data-baseweb="menu"] li {{
+    background: {CARD} !important;
+    color: {TEXT} !important;
+}}
+
+[data-baseweb="menu"] li:hover {{
+    background: {SECONDARY} !important;
+    color: {TEXT} !important;
+}}
+
+/* -----------------------------------------
+   SLIDER
+----------------------------------------- */
+
+[data-testid="stSlider"] {{
+    color: {TEXT} !important;
+}}
+
+[data-testid="stSlider"] p,
+[data-testid="stSlider"] label {{
+    color: {TEXT} !important;
+}}
+
+[data-testid="stSlider"] [data-testid="stTickBar"] {{
+    background: {BORDER} !important;
+}}
+
+/* -----------------------------------------
+   CHECKBOX AND RADIO
+----------------------------------------- */
+
+[data-testid="stCheckbox"] label,
+[data-testid="stRadio"] label {{
+    color: {TEXT} !important;
+}}
+
+[data-testid="stCheckbox"] p,
+[data-testid="stRadio"] p {{
+    color: {TEXT} !important;
+}}
+
+[data-testid="stCheckbox"] span,
+[data-testid="stRadio"] span {{
+    color: {TEXT} !important;
+}}
+
+/* -----------------------------------------
+   FILE UPLOADER
+----------------------------------------- */
+
+[data-testid="stFileUploader"] {{
+    background: {CARD} !important;
+    border: 1px solid {BORDER} !important;
+    border-radius: 12px !important;
+    padding: 10px !important;
+}}
+
+[data-testid="stFileUploader"] section {{
+    background: {CARD_ALT} !important;
+    border: 1px dashed {BORDER} !important;
+    border-radius: 10px !important;
+}}
+
+[data-testid="stFileUploader"] section > div {{
+    color: {TEXT} !important;
+}}
+
+[data-testid="stFileUploader"] button {{
+    background: {CARD} !important;
+    color: {TEXT} !important;
+    border: 1px solid {BORDER} !important;
+}}
+
+[data-testid="stFileUploader"] small {{
+    color: {MUTED} !important;
+}}
+
+/* -----------------------------------------
+   BUTTONS
+----------------------------------------- */
+
+.stButton > button,
+.stDownloadButton > button {{
+    background: {CARD} !important;
+    color: {TEXT} !important;
+    border: 1px solid {BORDER} !important;
+    border-radius: 9px !important;
+    min-height: 42px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}}
+
+.stButton > button:hover,
+.stDownloadButton > button:hover {{
+    background: {HOVER} !important;
+    border-color: {PRIMARY} !important;
+    color: {PRIMARY} !important;
+}}
+
+.stButton > button p,
+.stDownloadButton > button p {{
+    color: inherit !important;
+}}
+
+.stButton > button:disabled {{
+    opacity: 0.45 !important;
+    color: {MUTED} !important;
+    background: {CARD_ALT} !important;
+    border-color: {BORDER} !important;
+}}
+
+button[kind="primary"] {{
+    background: {PRIMARY} !important;
+    color: #FFFFFF !important;
+    border: 1px solid {PRIMARY} !important;
+}}
+
+button[kind="primary"]:hover {{
+    background: {"#3B82F6" if IS_DARK else "#1D4ED8"} !important;
+    color: #FFFFFF !important;
+}}
+
+button[kind="primary"] p {{
+    color: #FFFFFF !important;
+}}
+
+/* -----------------------------------------
+   EXPANDERS
+----------------------------------------- */
+
+[data-testid="stExpander"] {{
+    background: {CARD} !important;
+    border: 1px solid {BORDER} !important;
+    border-radius: 10px !important;
+}}
+
+[data-testid="stExpander"] summary {{
+    color: {TEXT} !important;
+}}
+
+[data-testid="stExpander"] summary p {{
+    color: {TEXT} !important;
+}}
+
+[data-testid="stExpander"] details {{
+    background: {CARD} !important;
+}}
+
+/* -----------------------------------------
+   ALERTS
+----------------------------------------- */
+
+[data-testid="stAlert"] {{
+    border-radius: 10px !important;
+}}
+
+[data-testid="stAlert"] p {{
+    color: {TEXT} !important;
+}}
+
+/* -----------------------------------------
+   VIDEO PLAYER
+----------------------------------------- */
+
+[data-testid="stVideo"] {{
+    background: {CARD} !important;
+    border: 1px solid {BORDER} !important;
+    border-radius: 14px !important;
+    padding: 8px;
+    overflow: hidden;
+}}
+
+/* -----------------------------------------
+   PROGRESS
+----------------------------------------- */
+
+[data-testid="stProgress"] {{
+    background: {CARD_ALT} !important;
+    border-radius: 10px;
+}}
+
+[data-testid="stProgress"] > div > div {{
+    background: {PRIMARY} !important;
+}}
+
+/* -----------------------------------------
+   DIVIDERS
+----------------------------------------- */
+
+hr {{
+    border-color: {BORDER} !important;
+}}
+
+/* -----------------------------------------
+   RESPONSIVE
+----------------------------------------- */
+
+@media (max-width: 768px) {{
+    .teacher-header {{
+        padding: 18px;
+    }}
+
+    .teacher-title {{
+        font-size: 24px;
+    }}
+
+    .teacher-slide {{
+        padding: 17px;
+    }}
+
+    .teacher-slide h2 {{
+        font-size: 21px;
+    }}
+}}
+
 </style>
 """,
     unsafe_allow_html=True,
@@ -443,8 +812,6 @@ IMPORTANT RULES:
 15. Keep the JSON valid and do not add comments.
 """
 
-    # Deliberately use ordinary text mode rather than strict JSON mode.
-    # This avoids Groq's JSON validation error on incompatible requests.
     response = client.chat.completions.create(
         model=model,
         messages=[
@@ -910,7 +1277,6 @@ def generate_audio_video(lesson):
     audio_paths = []
     audio_clips = []
     video_bytes = None
-    audio_data = {}
 
     with tempfile.TemporaryDirectory() as temp_dir:
 
@@ -952,9 +1318,13 @@ def generate_audio_video(lesson):
                 3.0,
             )
 
-            def make_frame(t, slide_data=slide, number=index + 1,
-                           total=len(slides), clip_duration=duration):
-
+            def make_frame(
+                t,
+                slide_data=slide,
+                number=index + 1,
+                total=len(slides),
+                clip_duration=duration,
+            ):
                 progress = min(
                     max(t / clip_duration, 0),
                     1,
@@ -1103,7 +1473,7 @@ def create_powerpoint(lesson):
 # =========================================================
 
 st.markdown(
-    f"""
+    """
 <div class="teacher-header">
     <p class="teacher-title">AI Teacher</p>
     <p class="teacher-subtitle">

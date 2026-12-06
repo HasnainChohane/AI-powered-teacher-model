@@ -1,4 +1,7 @@
 
+import os
+import html
+
 import streamlit as st
 
 import config
@@ -9,112 +12,569 @@ from llm import is_api_key_set
 
 
 # =========================================================
+# INITIALIZATION
+# =========================================================
+
+ui.apply_theme()
+
+dark_mode = (
+    st.session_state.get("dashboard_theme", "Light") == "Dark"
+)
+
+
+# =========================================================
+# THEME COLORS
+# =========================================================
+
+if dark_mode:
+
+    PAGE = "#0E1117"
+    CARD = "#171E2B"
+    CARD_ALT = "#1D2736"
+
+    TEXT = "#F1F5F9"
+    MUTED = "#A0AEC0"
+
+    BORDER = "#303B4D"
+    PRIMARY = "#60A5FA"
+    PRIMARY_HOVER = "#3B82F6"
+
+    INPUT_BG = "#111827"
+    INPUT_TEXT = "#F1F5F9"
+
+    SUCCESS_BG = "#123326"
+    SUCCESS_TEXT = "#D1FAE5"
+    SUCCESS_BORDER = "#23734E"
+
+    INFO_BG = "#172B43"
+    INFO_TEXT = "#DBEAFE"
+    INFO_BORDER = "#315B88"
+
+    WARNING_BG = "#302713"
+    WARNING_TEXT = "#FEF3C7"
+    WARNING_BORDER = "#806326"
+
+    BUTTON_BG = "#243247"
+    BUTTON_TEXT = "#F1F5F9"
+
+    HOVER = "#26364D"
+
+else:
+
+    PAGE = "#F7F8FA"
+    CARD = "#FFFFFF"
+    CARD_ALT = "#F1F5F9"
+
+    TEXT = "#172033"
+    MUTED = "#64748B"
+
+    BORDER = "#DCE2EA"
+    PRIMARY = "#2563EB"
+    PRIMARY_HOVER = "#1D4ED8"
+
+    INPUT_BG = "#FFFFFF"
+    INPUT_TEXT = "#172033"
+
+    SUCCESS_BG = "#ECFDF5"
+    SUCCESS_TEXT = "#065F46"
+    SUCCESS_BORDER = "#A7F3D0"
+
+    INFO_BG = "#EFF6FF"
+    INFO_TEXT = "#1E40AF"
+    INFO_BORDER = "#BFDBFE"
+
+    WARNING_BG = "#FFFBEB"
+    WARNING_TEXT = "#92400E"
+    WARNING_BORDER = "#FDE68A"
+
+    BUTTON_BG = "#FFFFFF"
+    BUTTON_TEXT = "#172033"
+
+    HOVER = "#EFF6FF"
+
+
+# =========================================================
 # CUSTOM CSS
 # =========================================================
 
-st.markdown("""
-<style>
+st.markdown(
+    f"""
+    <style>
 
-/* Page header */
-.main-title {
-    font-size: 2rem;
-    font-weight: 750;
-    letter-spacing: -0.8px;
-    margin-bottom: 4px;
-}
+    /* =========================================
+       MAIN PAGE
+    ========================================= */
 
-.subtitle {
-    color: var(--text-color);
-    opacity: 0.7;
-    font-size: 0.95rem;
-    margin-bottom: 25px;
-}
+    .block-container {{
+        max-width: 1450px;
+        padding-top: 1.5rem;
+        padding-bottom: 3rem;
+    }}
 
-.section-title {
-    font-size: 1.2rem;
-    font-weight: 650;
-    margin-bottom: 5px;
-}
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"] {{
+        background: {PAGE} !important;
+    }}
 
-.section-description {
-    opacity: 0.7;
-    font-size: 0.88rem;
-    margin-bottom: 18px;
-}
+    [data-testid="stHeader"] {{
+        background: {PAGE} !important;
+    }}
 
-/* Buttons */
-div.stButton > button,
-div.stDownloadButton > button {
-    border-radius: 9px;
-    font-weight: 600;
-    min-height: 42px;
-}
+    /* =========================================
+       PAGE HEADER
+    ========================================= */
 
-/* Inputs */
-div[data-testid="stFileUploader"] {
-    border-radius: 12px;
-}
+    .main-title {{
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: -0.8px;
+        color: {TEXT} !important;
+        margin-bottom: 5px;
+    }}
 
-div[data-testid="stTextInput"] input {
-    border-radius: 9px;
-}
+    .subtitle {{
+        color: {MUTED} !important;
+        font-size: 0.95rem;
+        line-height: 1.7;
+        margin-bottom: 25px;
+    }}
 
-div[data-testid="stExpander"] {
-    border-radius: 10px;
-}
+    .section-title {{
+        font-size: 1.2rem;
+        font-weight: 750;
+        color: {TEXT} !important;
+        margin-bottom: 5px;
+    }}
 
-/* Floating AI Assistant button */
-.st-key-floating_ai_button {
-    position: fixed !important;
-    right: 25px !important;
-    bottom: 25px !important;
-    width: auto !important;
-    z-index: 999999 !important;
-}
+    .section-description {{
+        color: {MUTED} !important;
+        font-size: 0.88rem;
+        margin-bottom: 18px;
+        line-height: 1.6;
+    }}
 
-/* Floating AI popup */
-.st-key-floating_ai_popup {
-    position: fixed !important;
-    right: 25px !important;
-    bottom: 90px !important;
-    width: min(420px, calc(100vw - 32px)) !important;
-    max-height: calc(100vh - 120px) !important;
-    overflow-y: auto !important;
-    z-index: 999998 !important;
-    background: var(--secondary-background-color) !important;
-    border: 1px solid rgba(128,128,128,0.3);
-    border-radius: 14px !important;
-    padding: 16px !important;
-    box-shadow: 0 8px 35px rgba(0,0,0,0.25) !important;
-}
+    /* =========================================
+       GENERAL TEXT
+    ========================================= */
 
-/* Popup overlay */
-.st-key-floating_ai_overlay {
-    position: fixed !important;
-    inset: 0 !important;
-    background: rgba(0,0,0,0.35) !important;
-    z-index: 999997 !important;
-    pointer-events: none !important;
-}
+    .stMarkdown,
+    .stMarkdown p,
+    .stMarkdown li,
+    .stMarkdown strong,
+    .stMarkdown span {{
+        color: {TEXT};
+    }}
 
-/* Mobile */
-@media (max-width: 600px) {
+    [data-testid="stCaptionContainer"] p,
+    .stCaption {{
+        color: {MUTED} !important;
+    }}
 
-    .st-key-floating_ai_button {
-        right: 15px !important;
-        bottom: 15px !important;
-    }
+    h1, h2, h3, h4, h5, h6 {{
+        color: {TEXT} !important;
+    }}
 
-    .st-key-floating_ai_popup {
-        right: 10px !important;
-        bottom: 75px !important;
-        width: calc(100vw - 20px) !important;
-        max-height: calc(100vh - 95px) !important;
-    }
-}
+    /* =========================================
+       CONTAINERS
+    ========================================= */
 
-</style>
-""", unsafe_allow_html=True)
+    [data-testid="stVerticalBlockBorderWrapper"] {{
+        background: {CARD} !important;
+        border-color: {BORDER} !important;
+        border-radius: 13px !important;
+    }}
+
+    [data-testid="stExpander"] {{
+        background: {CARD} !important;
+        border: 1px solid {BORDER} !important;
+        border-radius: 11px !important;
+    }}
+
+    [data-testid="stExpander"] summary {{
+        color: {TEXT} !important;
+    }}
+
+    [data-testid="stExpander"] summary p,
+    [data-testid="stExpander"] summary span {{
+        color: {TEXT} !important;
+    }}
+
+    /* =========================================
+       FILE UPLOADER
+    ========================================= */
+
+    [data-testid="stFileUploader"] {{
+        background: {CARD_ALT} !important;
+        border: 1px solid {BORDER} !important;
+        border-radius: 12px !important;
+        padding: 12px !important;
+    }}
+
+    [data-testid="stFileUploader"] section {{
+        background: {CARD_ALT} !important;
+        border: 1px dashed {PRIMARY} !important;
+        border-radius: 10px !important;
+    }}
+
+    [data-testid="stFileUploader"] section > div {{
+        background: transparent !important;
+    }}
+
+    [data-testid="stFileUploader"] label,
+    [data-testid="stFileUploader"] label p,
+    [data-testid="stFileUploader"] small,
+    [data-testid="stFileUploader"] span {{
+        color: {TEXT} !important;
+    }}
+
+    [data-testid="stFileUploader"] button {{
+        background: {BUTTON_BG} !important;
+        color: {BUTTON_TEXT} !important;
+        border: 1px solid {BORDER} !important;
+        border-radius: 8px !important;
+        font-weight: 650 !important;
+        min-height: 38px !important;
+    }}
+
+    [data-testid="stFileUploader"] button:hover {{
+        background: {HOVER} !important;
+        border-color: {PRIMARY} !important;
+        color: {PRIMARY} !important;
+    }}
+
+    [data-testid="stFileUploader"] svg {{
+        color: {PRIMARY} !important;
+        fill: none !important;
+    }}
+
+    [data-testid="stFileUploaderFile"] {{
+        background: {CARD} !important;
+        border: 1px solid {BORDER} !important;
+        border-radius: 8px !important;
+    }}
+
+    [data-testid="stFileUploaderFile"] span,
+    [data-testid="stFileUploaderFile"] p {{
+        color: {TEXT} !important;
+    }}
+
+    /* =========================================
+       TEXT INPUTS
+    ========================================= */
+
+    div[data-testid="stTextInput"] input,
+    div[data-testid="stTextArea"] textarea,
+    div[data-testid="stNumberInput"] input {{
+        background: {INPUT_BG} !important;
+        color: {INPUT_TEXT} !important;
+        -webkit-text-fill-color: {INPUT_TEXT} !important;
+        border: 1px solid {BORDER} !important;
+        border-radius: 9px !important;
+        min-height: 42px;
+    }}
+
+    div[data-testid="stTextInput"] input::placeholder,
+    div[data-testid="stTextArea"] textarea::placeholder {{
+        color: {MUTED} !important;
+        -webkit-text-fill-color: {MUTED} !important;
+        opacity: 1 !important;
+    }}
+
+    div[data-testid="stTextInput"] label,
+    div[data-testid="stTextArea"] label {{
+        color: {TEXT} !important;
+    }}
+
+    /* =========================================
+       SELECT BOXES
+    ========================================= */
+
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {{
+        background: {INPUT_BG} !important;
+        color: {TEXT} !important;
+        border-color: {BORDER} !important;
+        border-radius: 9px !important;
+    }}
+
+    div[data-testid="stSelectbox"] span {{
+        color: {TEXT} !important;
+    }}
+
+    div[data-baseweb="popover"],
+    div[data-baseweb="menu"] {{
+        background: {CARD} !important;
+        border: 1px solid {BORDER} !important;
+    }}
+
+    div[role="option"] {{
+        background: {CARD} !important;
+        color: {TEXT} !important;
+    }}
+
+    div[role="option"]:hover {{
+        background: {HOVER} !important;
+    }}
+
+    /* =========================================
+       CHECKBOXES AND RADIO BUTTONS
+    ========================================= */
+
+    div[data-testid="stCheckbox"] label,
+    div[data-testid="stCheckbox"] label p,
+    div[data-testid="stRadio"] label,
+    div[data-testid="stRadio"] label p {{
+        color: {TEXT} !important;
+    }}
+
+    div[data-testid="stCheckbox"] svg,
+    div[data-testid="stRadio"] svg {{
+        color: {PRIMARY} !important;
+    }}
+
+    /* =========================================
+       BUTTONS
+    ========================================= */
+
+    div.stButton > button,
+    div.stDownloadButton > button,
+    div[data-testid="stFormSubmitButton"] button {{
+        background: {BUTTON_BG} !important;
+        color: {BUTTON_TEXT} !important;
+        border: 1px solid {BORDER} !important;
+        border-radius: 9px !important;
+        font-weight: 650 !important;
+        min-height: 42px;
+        transition: all 0.2s ease;
+    }}
+
+    div.stButton > button:hover,
+    div.stDownloadButton > button:hover,
+    div[data-testid="stFormSubmitButton"] button:hover {{
+        background: {HOVER} !important;
+        color: {PRIMARY} !important;
+        border-color: {PRIMARY} !important;
+    }}
+
+    /* Primary buttons */
+
+    div.stButton > button[kind="primary"],
+    div[data-testid="stFormSubmitButton"] button[kind="primary"] {{
+        background: {PRIMARY} !important;
+        color: #FFFFFF !important;
+        border: 1px solid {PRIMARY} !important;
+    }}
+
+    div.stButton > button[kind="primary"]:hover,
+    div[data-testid="stFormSubmitButton"] button[kind="primary"]:hover {{
+        background: {PRIMARY_HOVER} !important;
+        color: #FFFFFF !important;
+    }}
+
+    div.stButton > button:disabled {{
+        background: {CARD_ALT} !important;
+        color: {MUTED} !important;
+        border-color: {BORDER} !important;
+        opacity: 0.65 !important;
+    }}
+
+    div.stButton > button p,
+    div.stDownloadButton > button p {{
+        color: inherit !important;
+    }}
+
+    /* =========================================
+       METRICS
+    ========================================= */
+
+    div[data-testid="stMetric"] {{
+        background: {CARD} !important;
+        border: 1px solid {BORDER} !important;
+        border-radius: 11px !important;
+        padding: 14px !important;
+    }}
+
+    div[data-testid="stMetricLabel"],
+    div[data-testid="stMetricLabel"] p,
+    div[data-testid="stMetricValue"],
+    div[data-testid="stMetricValue"] div {{
+        color: {TEXT} !important;
+    }}
+
+    /* =========================================
+       ALERTS
+    ========================================= */
+
+    div[data-testid="stAlert"] {{
+        border-radius: 10px !important;
+    }}
+
+    /* Success */
+
+    div[data-testid="stAlert"][kind="success"] {{
+        background: {SUCCESS_BG} !important;
+        border: 1px solid {SUCCESS_BORDER} !important;
+    }}
+
+    /* Info */
+
+    div[data-testid="stAlert"][kind="info"] {{
+        background: {INFO_BG} !important;
+        border: 1px solid {INFO_BORDER} !important;
+    }}
+
+    /* Warning */
+
+    div[data-testid="stAlert"][kind="warning"] {{
+        background: {WARNING_BG} !important;
+        border: 1px solid {WARNING_BORDER} !important;
+    }}
+
+    div[data-testid="stAlert"] p,
+    div[data-testid="stAlert"] span {{
+        color: {TEXT} !important;
+    }}
+
+    /* =========================================
+       CHAT MESSAGES
+    ========================================= */
+
+    [data-testid="stChatMessage"] {{
+        background: {CARD} !important;
+        border: 1px solid {BORDER} !important;
+        border-radius: 11px !important;
+    }}
+
+    [data-testid="stChatMessage"] p,
+    [data-testid="stChatMessage"] span {{
+        color: {TEXT} !important;
+    }}
+
+    /* =========================================
+       FORMS
+    ========================================= */
+
+    div[data-testid="stForm"] {{
+        background: {CARD} !important;
+        border: 1px solid {BORDER} !important;
+        border-radius: 13px !important;
+        padding: 16px !important;
+    }}
+
+    /* =========================================
+       CODE AND TEXT AREAS
+    ========================================= */
+
+    pre, code {{
+        background: {CARD_ALT} !important;
+        color: {TEXT} !important;
+        border-color: {BORDER} !important;
+    }}
+
+    /* =========================================
+       DIVIDERS
+    ========================================= */
+
+    hr {{
+        border-color: {BORDER} !important;
+    }}
+
+    /* =========================================
+       FLOATING AI ASSISTANT BUTTON
+    ========================================= */
+
+    .st-key-floating_ai_button {{
+        position: fixed !important;
+        right: 25px !important;
+        bottom: 25px !important;
+        width: auto !important;
+        z-index: 999999 !important;
+    }}
+
+    .st-key-floating_ai_button button {{
+        background: {PRIMARY} !important;
+        color: #FFFFFF !important;
+        border: 1px solid {PRIMARY} !important;
+        border-radius: 30px !important;
+        padding: 0 22px !important;
+        min-height: 48px !important;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.25) !important;
+    }}
+
+    .st-key-floating_ai_button button p,
+    .st-key-floating_ai_button button span {{
+        color: #FFFFFF !important;
+    }}
+
+    /* =========================================
+       FLOATING AI POPUP
+    ========================================= */
+
+    .st-key-floating_ai_popup {{
+        position: fixed !important;
+        right: 25px !important;
+        bottom: 90px !important;
+        width: min(420px, calc(100vw - 32px)) !important;
+        max-height: calc(100vh - 120px) !important;
+        overflow-y: auto !important;
+        z-index: 999998 !important;
+        background: {CARD} !important;
+        border: 1px solid {BORDER} !important;
+        border-radius: 14px !important;
+        padding: 16px !important;
+        box-shadow: 0 8px 35px rgba(0,0,0,0.3) !important;
+    }}
+
+    .st-key-floating_ai_popup > div {{
+        background: {CARD} !important;
+    }}
+
+    .st-key-floating_ai_popup p,
+    .st-key-floating_ai_popup h1,
+    .st-key-floating_ai_popup h2,
+    .st-key-floating_ai_popup h3,
+    .st-key-floating_ai_popup label {{
+        color: {TEXT} !important;
+    }}
+
+    .st-key-floating_ai_popup input {{
+        background: {INPUT_BG} !important;
+        color: {INPUT_TEXT} !important;
+        border-color: {BORDER} !important;
+    }}
+
+    /* =========================================
+       MOBILE
+    ========================================= */
+
+    @media (max-width: 600px) {{
+
+        .block-container {{
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }}
+
+        .main-title {{
+            font-size: 1.65rem;
+        }}
+
+        .st-key-floating_ai_button {{
+            right: 15px !important;
+            bottom: 15px !important;
+        }}
+
+        .st-key-floating_ai_popup {{
+            right: 10px !important;
+            bottom: 75px !important;
+            width: calc(100vw - 20px) !important;
+            max-height: calc(100vh - 95px) !important;
+        }}
+
+    }}
+
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 
 # =========================================================
@@ -144,8 +604,6 @@ Keep answers professional, clear, and concise.
 
 
 def get_groq_api_key():
-
-    import os
 
     api_key = os.getenv("GROQ_API_KEY")
 
@@ -205,9 +663,6 @@ def render_floating_ai_assistant():
         st.session_state.floating_ai_messages = []
 
     if st.session_state.floating_ai_open:
-
-        with st.container(key="floating_ai_overlay"):
-            st.write("")
 
         with st.container(key="floating_ai_popup"):
 
@@ -364,7 +819,7 @@ def render_floating_ai_assistant():
 
 
 # =========================================================
-# HEADER
+# PAGE HEADER
 # =========================================================
 
 st.markdown(
@@ -410,6 +865,7 @@ with st.container(border=True):
         type=["pdf", "txt", "md"],
         accept_multiple_files=True,
         key="class_notes_file_uploader",
+        help="Upload one or more PDF, TXT or Markdown documents.",
     )
 
     if uploaded_files:
@@ -430,13 +886,13 @@ with st.container(border=True):
         "Add to Notes",
         type="primary",
         disabled=not uploaded_files,
-        width="stretch",
+        use_container_width=True,
         key="class_notes_add_button",
     )
 
     sample_clicked = col2.button(
         "Use Sample Notes",
-        width="stretch",
+        use_container_width=True,
         key="class_notes_sample_button",
     )
 
@@ -551,7 +1007,8 @@ if note_files:
         ):
 
             st.markdown(
-                f"**{number}.** {file_name}"
+                f"**{number}.** {html.escape(str(file_name))}",
+                unsafe_allow_html=True,
             )
 
     if st.button(
@@ -610,7 +1067,7 @@ else:
             "Ask Question",
             type="primary",
             disabled=not question.strip(),
-            width="stretch",
+            use_container_width=True,
             key="class_notes_ask_button",
         )
 

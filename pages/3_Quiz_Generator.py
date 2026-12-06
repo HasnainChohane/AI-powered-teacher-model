@@ -3,6 +3,7 @@ import html
 from io import BytesIO
 
 import streamlit as st
+import ui
 
 from database import create_tables
 from llm import is_api_key_set
@@ -21,18 +22,12 @@ from reportlab.platypus import (
     KeepTogether,
 )
 
-import ui
-
 
 # =========================================================
 # INITIALIZATION
 # =========================================================
 
 create_tables()
-
-# Home.py controls the main page configuration.
-# Do not call st.set_page_config again here.
-
 ui.apply_theme()
 
 
@@ -56,7 +51,7 @@ for key, value in DEFAULTS.items():
 
 
 # =========================================================
-# THEME
+# THEME COLORS
 # =========================================================
 
 dark_mode = (
@@ -64,21 +59,48 @@ dark_mode = (
 )
 
 if dark_mode:
-    CARD = "#1B2230"
+    PAGE = "#0E1117"
+    CARD = "#171E2B"
+    CARD_ALT = "#1D2736"
     TEXT = "#F1F5F9"
     MUTED = "#A0AEC0"
     BORDER = "#303B4D"
     PRIMARY = "#60A5FA"
     SUCCESS = "#34D399"
-    BACKGROUND = "#161B26"
+    INPUT_BG = "#171E2B"
+    HOVER = "#243247"
+
+    NOTES_BG = "#123326"
+    NOTES_BORDER = "#23734E"
+    NOTES_TEXT = "#D1FAE5"
+    NOTES_ACCENT = "#34D399"
+
+    NO_NOTES_BG = "#302713"
+    NO_NOTES_BORDER = "#806326"
+    NO_NOTES_TEXT = "#FEF3C7"
+    NO_NOTES_ACCENT = "#FBBF24"
+
 else:
+    PAGE = "#F7F8FA"
     CARD = "#FFFFFF"
+    CARD_ALT = "#F1F5F9"
     TEXT = "#172033"
     MUTED = "#64748B"
     BORDER = "#E2E8F0"
     PRIMARY = "#2563EB"
     SUCCESS = "#059669"
-    BACKGROUND = "#F8FAFC"
+    INPUT_BG = "#FFFFFF"
+    HOVER = "#EFF6FF"
+
+    NOTES_BG = "#ECFDF5"
+    NOTES_BORDER = "#A7F3D0"
+    NOTES_TEXT = "#065F46"
+    NOTES_ACCENT = "#059669"
+
+    NO_NOTES_BG = "#FFFBEB"
+    NO_NOTES_BORDER = "#FDE68A"
+    NO_NOTES_TEXT = "#92400E"
+    NO_NOTES_ACCENT = "#D97706"
 
 
 # =========================================================
@@ -88,129 +110,369 @@ else:
 st.markdown(
     f"""
     <style>
-        .block-container {{
-            max-width: 1450px;
-            padding-top: 1.8rem;
-            padding-bottom: 3rem;
-        }}
 
-        .page-title {{
-            font-size: 31px;
-            font-weight: 800;
-            color: {TEXT};
-            margin-bottom: 4px;
-        }}
+    /* Main page */
 
-        .page-description {{
-            font-size: 14px;
-            color: {MUTED};
-            margin-bottom: 25px;
-        }}
+    .block-container {{
+        max-width: 1450px;
+        padding-top: 1.5rem;
+        padding-bottom: 3rem;
+    }}
 
-        .section-title {{
-            font-size: 20px;
-            font-weight: 750;
-            color: {TEXT};
-            margin: 15px 0;
-        }}
+    [data-testid="stAppViewContainer"] {{
+        background: {PAGE};
+    }}
 
-        .info-card {{
-            padding: 18px;
-            border-radius: 12px;
-            border: 1px solid {BORDER};
-            background: {CARD};
-            min-height: 105px;
-        }}
+    [data-testid="stMain"] {{
+        background: {PAGE};
+    }}
 
-        .info-label {{
-            font-size: 13px;
-            color: {MUTED};
-        }}
+    /* Header */
 
-        .info-value {{
-            font-size: 25px;
-            font-weight: 750;
-            color: {TEXT};
-            margin-top: 8px;
-        }}
+    .quiz-header {{
+        background: linear-gradient(
+            120deg,
+            {CARD},
+            {CARD_ALT}
+        );
+        border: 1px solid {BORDER};
+        border-radius: 16px;
+        padding: 25px 28px;
+        margin-bottom: 24px;
+    }}
 
-        .question-card {{
-            padding: 18px;
-            border: 1px solid {BORDER};
-            border-radius: 12px;
-            background: {CARD};
-            margin-bottom: 12px;
-        }}
+    .quiz-header-title {{
+        color: {TEXT};
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0 0 7px 0;
+        letter-spacing: -0.5px;
+    }}
 
-        .question-number {{
-            font-size: 12px;
-            font-weight: 700;
-            color: {MUTED};
-            margin-bottom: 8px;
-        }}
+    .quiz-header-description {{
+        color: {MUTED};
+        font-size: 14px;
+        margin: 0;
+        line-height: 1.7;
+    }}
 
-        .question-text {{
-            font-size: 17px;
-            font-weight: 650;
-            line-height: 1.5;
-            color: {TEXT};
-        }}
+    .header-label {{
+        display: inline-block;
+        color: {PRIMARY};
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+    }}
 
-        .option-card {{
-            padding: 11px 14px;
-            margin: 7px 0;
-            border: 1px solid {BORDER};
-            border-radius: 8px;
-            background: {CARD};
-            color: {TEXT};
-            font-size: 14px;
-        }}
+    /* Sections */
 
-        .answer-card {{
-            padding: 13px;
-            margin: 10px 0 18px 0;
-            border-left: 3px solid {SUCCESS};
-            border-radius: 7px;
-            background: {CARD};
-            color: {TEXT};
-        }}
+    .section-title {{
+        font-size: 20px;
+        font-weight: 750;
+        color: {TEXT};
+        margin: 20px 0 13px 0;
+    }}
 
-        .answer-card p {{
-            color: {MUTED};
-            margin: 6px 0 0 0;
-        }}
+    .section-description {{
+        color: {MUTED};
+        font-size: 13px;
+        margin-top: -7px;
+        margin-bottom: 17px;
+    }}
 
-        .status-card {{
-            padding: 22px;
-            text-align: center;
-            border: 1px solid {BORDER};
-            border-radius: 12px;
-            background: {CARD};
-            color: {TEXT};
-        }}
+    /* Cards */
 
-        div.stButton > button,
-        div.stDownloadButton > button {{
-            border-radius: 8px;
-            font-weight: 600;
-            min-height: 42px;
-        }}
+    .info-card {{
+        background: {CARD};
+        border: 1px solid {BORDER};
+        border-radius: 12px;
+        padding: 17px;
+        min-height: 105px;
+    }}
 
-        div[data-testid="stRadio"] {{
-            padding-top: 5px;
-        }}
+    .info-label {{
+        color: {MUTED};
+        font-size: 12px;
+        font-weight: 600;
+    }}
 
-        div[data-testid="stMetric"] {{
-            background: {CARD};
-            border: 1px solid {BORDER};
-            border-radius: 10px;
-            padding: 14px;
-        }}
+    .info-value {{
+        color: {TEXT};
+        font-size: 24px;
+        font-weight: 800;
+        margin-top: 9px;
+        overflow-wrap: anywhere;
+    }}
 
-        div[data-testid="stMetricLabel"],
-        div[data-testid="stMetricValue"] {{
-            color: {TEXT};
-        }}
+    .question-card {{
+        padding: 19px;
+        border: 1px solid {BORDER};
+        border-radius: 12px;
+        background: {CARD};
+        margin: 13px 0;
+    }}
+
+    .question-number {{
+        color: {PRIMARY};
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin-bottom: 9px;
+    }}
+
+    .question-text {{
+        color: {TEXT};
+        font-size: 17px;
+        font-weight: 650;
+        line-height: 1.6;
+    }}
+
+    .option-card {{
+        padding: 12px 15px;
+        margin: 8px 0;
+        border: 1px solid {BORDER};
+        border-radius: 9px;
+        background: {CARD};
+        color: {TEXT};
+        font-size: 14px;
+        line-height: 1.5;
+    }}
+
+    .answer-card {{
+        padding: 15px;
+        margin: 12px 0 20px 0;
+        border: 1px solid {BORDER};
+        border-left: 4px solid {SUCCESS};
+        border-radius: 9px;
+        background: {CARD};
+        color: {TEXT};
+        line-height: 1.6;
+    }}
+
+    .answer-card p {{
+        color: {MUTED};
+        margin: 7px 0 0 0;
+    }}
+
+    .status-card {{
+        padding: 30px 20px;
+        text-align: center;
+        border: 1px dashed {BORDER};
+        border-radius: 14px;
+        background: {CARD};
+        color: {TEXT};
+    }}
+
+    .status-title {{
+        font-size: 18px;
+        font-weight: 750;
+        color: {TEXT};
+    }}
+
+    .status-description {{
+        font-size: 13px;
+        color: {MUTED};
+        margin-top: 7px;
+    }}
+
+    /* Class notes availability messages */
+
+    .notes-availability {{
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        background: {NOTES_BG} !important;
+        border: 1px solid {NOTES_BORDER} !important;
+        border-left: 4px solid {NOTES_ACCENT} !important;
+        border-radius: 11px;
+        padding: 15px 17px;
+        margin: 12px 0 20px 0;
+        width: 100%;
+        box-sizing: border-box;
+    }}
+
+    .notes-availability .notes-indicator {{
+        color: {NOTES_ACCENT} !important;
+        font-size: 19px;
+        font-weight: 800;
+        line-height: 1.4;
+        flex-shrink: 0;
+    }}
+
+    .notes-availability .notes-message {{
+        color: {NOTES_TEXT} !important;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.65;
+        margin: 0;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }}
+
+    .notes-availability .notes-heading {{
+        display: block;
+        color: {NOTES_TEXT} !important;
+        font-size: 14px;
+        font-weight: 750;
+        margin-bottom: 3px;
+    }}
+
+    /* Form labels */
+
+    .stMarkdown,
+    .stText,
+    label {{
+        color: {TEXT};
+    }}
+
+    div[data-testid="stWidgetLabel"] p {{
+        color: {TEXT} !important;
+        font-weight: 600;
+    }}
+
+    /* Text input */
+
+    div[data-testid="stTextInput"] input,
+    div[data-testid="stNumberInput"] input {{
+        background: {INPUT_BG} !important;
+        color: {TEXT} !important;
+        border: 1px solid {BORDER} !important;
+        border-radius: 9px !important;
+        min-height: 42px;
+    }}
+
+    div[data-testid="stTextInput"] input::placeholder {{
+        color: {MUTED} !important;
+        opacity: 0.85;
+    }}
+
+    /* Select boxes */
+
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {{
+        background: {INPUT_BG} !important;
+        color: {TEXT} !important;
+        border-color: {BORDER} !important;
+        border-radius: 9px !important;
+    }}
+
+    div[data-testid="stSelectbox"] div,
+    div[data-testid="stSelectbox"] span {{
+        color: {TEXT};
+    }}
+
+    /* Dropdown popover */
+
+    div[data-baseweb="popover"] {{
+        background: {CARD} !important;
+    }}
+
+    div[data-baseweb="menu"] {{
+        background: {CARD} !important;
+    }}
+
+    div[role="option"] {{
+        background: {CARD} !important;
+        color: {TEXT} !important;
+    }}
+
+    div[role="option"]:hover {{
+        background: {HOVER} !important;
+    }}
+
+    /* Radio buttons */
+
+    div[data-testid="stRadio"] label p {{
+        color: {TEXT} !important;
+    }}
+
+    div[data-testid="stRadio"] [data-testid="stMarkdownContainer"] p {{
+        color: {TEXT} !important;
+    }}
+
+    /* Checkbox */
+
+    div[data-testid="stCheckbox"] label p {{
+        color: {TEXT} !important;
+    }}
+
+    /* Slider */
+
+    div[data-testid="stSlider"] label p {{
+        color: {TEXT} !important;
+    }}
+
+    /* Metrics */
+
+    div[data-testid="stMetric"] {{
+        background: {CARD};
+        border: 1px solid {BORDER};
+        border-radius: 11px;
+        padding: 14px;
+    }}
+
+    div[data-testid="stMetricLabel"],
+    div[data-testid="stMetricValue"] {{
+        color: {TEXT} !important;
+    }}
+
+    /* Buttons */
+
+    div.stButton > button,
+    div.stDownloadButton > button,
+    div[data-testid="stFormSubmitButton"] button {{
+        border-radius: 9px;
+        font-weight: 650;
+        min-height: 43px;
+        transition: 0.2s ease;
+    }}
+
+    div.stButton > button:hover,
+    div.stDownloadButton > button:hover {{
+        border-color: {PRIMARY};
+    }}
+
+    /* Form */
+
+    div[data-testid="stForm"] {{
+        background: {CARD};
+        border: 1px solid {BORDER};
+        border-radius: 13px;
+        padding: 20px;
+    }}
+
+    /* Dividers */
+
+    hr {{
+        border-color: {BORDER} !important;
+    }}
+
+    /* Alerts */
+
+    div[data-testid="stAlert"] {{
+        border-radius: 10px;
+    }}
+
+    div[data-testid="stAlert"] p,
+    div[data-testid="stAlert"] span,
+    div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] {{
+        color: {TEXT} !important;
+        opacity: 1 !important;
+    }}
+
+    /* Progress */
+
+    div[data-testid="stProgress"] > div {{
+        background: {BORDER};
+        border-radius: 20px;
+    }}
+
+    /* Caption */
+
+    div[data-testid="stCaptionContainer"] p {{
+        color: {MUTED};
+    }}
+
     </style>
     """,
     unsafe_allow_html=True,
@@ -225,8 +487,48 @@ def info_card(label, value):
     st.markdown(
         f"""
         <div class="info-card">
-            <div class="info-label">{html.escape(str(label))}</div>
-            <div class="info-value">{html.escape(str(value))}</div>
+            <div class="info-label">
+                {html.escape(str(label))}
+            </div>
+            <div class="info-value">
+                {html.escape(str(value))}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def show_notes_message(available):
+    if available:
+        heading = "Class Notes Available"
+        message = (
+            "Class notes are available. You can generate questions "
+            "using your uploaded materials."
+        )
+        indicator = "✓"
+    else:
+        heading = "No Class Notes Available"
+        message = (
+            "You can still generate quizzes using AI knowledge. "
+            "Upload class notes to generate questions from your own materials."
+        )
+        indicator = "i"
+
+    st.markdown(
+        f"""
+        <div class="notes-availability">
+            <div class="notes-indicator">
+                {indicator}
+            </div>
+            <div>
+                <span class="notes-heading">
+                    {heading}
+                </span>
+                <p class="notes-message">
+                    {message}
+                </p>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -275,6 +577,7 @@ def create_quiz_pdf(
     answers=None,
 ):
     buffer = BytesIO()
+    answers = answers or {}
 
     document = SimpleDocTemplate(
         buffer,
@@ -336,14 +639,12 @@ def create_quiz_pdf(
         textColor=colors.HexColor("#047857"),
     )
 
-    story = []
-
-    story.append(
+    story = [
         Paragraph(
             html.escape(str(quiz.title)),
             title_style,
-        )
-    )
+        ),
+    ]
 
     if result_mode:
         subtitle = "STUDENT RESULT REPORT"
@@ -353,14 +654,13 @@ def create_quiz_pdf(
         subtitle = "STUDENT VERSION - QUESTIONS ONLY"
 
     story.append(
-        Paragraph(
-            subtitle,
-            subtitle_style,
-        )
+        Paragraph(subtitle, subtitle_style)
     )
 
     if result_mode:
+
         total = len(quiz.questions)
+
         score = sum(
             1
             for number, question in enumerate(
@@ -382,6 +682,7 @@ def create_quiz_pdf(
         )
 
     else:
+
         story.append(
             Paragraph(
                 "Name: ____________________________________"
@@ -417,11 +718,13 @@ def create_quiz_pdf(
             content.append(Spacer(1, 2 * mm))
 
         if result_mode:
+
             selected = answers.get(number)
             right = correct_option(question)
 
             selected_text = (
-                str(selected) if selected is not None
+                str(selected)
+                if selected is not None
                 else "Not answered"
             )
 
@@ -491,7 +794,7 @@ def create_quiz_pdf(
 
 
 # =========================================================
-# QUIZ DISPLAY
+# QUESTION DISPLAY
 # =========================================================
 
 def display_question_header(number, total, question):
@@ -537,7 +840,9 @@ def display_teacher_quiz(quiz):
             <div class="answer-card">
                 <strong>Correct Answer: </strong>
                 {html.escape(str(correct_option(question)))}
-                <p>{html.escape(str(question.explanation))}</p>
+                <p>
+                    {html.escape(str(question.explanation))}
+                </p>
             </div>
             """,
             unsafe_allow_html=True,
@@ -593,6 +898,7 @@ def display_student_quiz(quiz):
                     f"{len(unanswered)} question(s) are unanswered. "
                     "Please answer all questions."
                 )
+
             else:
                 st.session_state.quiz_answers = selected_answers
                 st.session_state.quiz_submitted = True
@@ -620,8 +926,10 @@ def display_student_quiz(quiz):
 
         if percentage >= 80:
             st.success("Excellent performance! Great work.")
+
         elif percentage >= 60:
             st.success("Good effort. Keep improving.")
+
         else:
             st.warning(
                 "Keep practicing. Review the explanations below."
@@ -660,19 +968,21 @@ def display_student_quiz(quiz):
 
 
 # =========================================================
-# HEADER
+# PAGE HEADER
 # =========================================================
 
 st.markdown(
-    '<div class="page-title">AI Quiz Generator</div>',
-    unsafe_allow_html=True,
-)
-
-st.markdown(
-    '<div class="page-description">'
-    'Create AI-powered assessments, practice questions, '
-    'and educational quizzes using your class notes.'
-    '</div>',
+    """
+    <div class="quiz-header">
+        <div class="header-label">SMART TEACHER ASSISTANT</div>
+        <div class="quiz-header-title">AI Quiz Generator</div>
+        <p class="quiz-header-description">
+            Create AI-powered assessments, practice questions,
+            and educational quizzes using your class notes.
+            Generate student and teacher versions with downloadable reports.
+        </p>
+    </div>
+    """,
     unsafe_allow_html=True,
 )
 
@@ -701,18 +1011,18 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+st.markdown(
+    '<div class="section-description">'
+    'Enter your topic and configure the assessment.'
+    '</div>',
+    unsafe_allow_html=True,
+)
+
 notes_available = notes_ready()
 
-if notes_available:
-    st.success(
-        "Class notes are available. You can generate questions "
-        "using your uploaded materials."
-    )
-else:
-    st.info(
-        "No class notes available. You can still generate quizzes "
-        "using AI knowledge."
-    )
+# Theme-aware class notes message
+show_notes_message(notes_available)
+
 
 with st.form("quiz_creation_form_v2"):
 
@@ -773,16 +1083,20 @@ with st.form("quiz_creation_form_v2"):
 if generate_button:
 
     if not topic.strip():
+
         st.warning("Please enter a quiz topic.")
 
     elif not grade.strip():
+
         st.warning("Please enter a grade or class.")
 
     else:
 
         try:
 
-            with st.spinner("AI is generating your quiz. Please wait..."):
+            with st.spinner(
+                "AI is generating your quiz. Please wait..."
+            ):
 
                 new_quiz = generate_quiz(
                     topic.strip(),
@@ -817,7 +1131,6 @@ if generate_button:
                 st.session_state.quiz_difficulty = difficulty
 
             st.success("Quiz generated successfully!")
-
             st.rerun()
 
         except Exception as error:
@@ -847,7 +1160,10 @@ if quiz:
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        info_card("Grade / Class", st.session_state.quiz_grade)
+        info_card(
+            "Grade / Class",
+            st.session_state.quiz_grade,
+        )
 
     with col2:
         info_card(
@@ -856,7 +1172,10 @@ if quiz:
         )
 
     with col3:
-        info_card("Questions", len(quiz.questions))
+        info_card(
+            "Questions",
+            len(quiz.questions),
+        )
 
     st.divider()
 
@@ -886,7 +1205,7 @@ if quiz:
 
         st.info(
             "Student view: correct answers remain hidden "
-            "until the teacher reviews the quiz."
+            "until the quiz is submitted."
         )
 
         display_student_quiz(quiz)
@@ -902,9 +1221,11 @@ if quiz:
         unsafe_allow_html=True,
     )
 
-    st.caption(
-        "Choose the appropriate PDF version. The student copy "
-        "does not contain answers or explanations."
+    st.markdown(
+        '<div class="section-description">'
+        'Download the student copy or the teacher copy with answers.'
+        '</div>',
+        unsafe_allow_html=True,
     )
 
     student_pdf = create_quiz_pdf(
@@ -948,6 +1269,7 @@ if quiz:
     if st.session_state.quiz_submitted:
 
         st.divider()
+
         st.markdown("### Student Result Report")
 
         result_pdf = create_quiz_pdf(
@@ -982,8 +1304,12 @@ else:
     st.markdown(
         """
         <div class="status-card">
-            <strong>No quiz generated yet</strong>
-            <p>Enter a topic above and generate your first quiz.</p>
+            <div class="status-title">
+                No quiz generated yet
+            </div>
+            <div class="status-description">
+                Enter a topic above and generate your first quiz.
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
