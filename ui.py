@@ -1,5 +1,6 @@
 
 import streamlit as st
+import html
 
 
 # =========================================================
@@ -7,411 +8,603 @@ import streamlit as st
 # =========================================================
 
 def get_theme_colors():
-    dark = st.session_state.get("dashboard_theme", "Light") == "Dark"
 
-    if dark:
-        colors = {
-            "bg": "#0B1120",
+    theme = st.session_state.get("dashboard_theme", "Light")
+
+    if theme == "Dark":
+        return {
+            "background": "#0E1117",
+            "secondary": "#161B26",
+            "card": "#1B2230",
             "sidebar": "#111827",
-            "card": "#172033",
-            "card_alt": "#1E293B",
-            "text": "#F8FAFC",
-            "muted": "#B6C2D2",
-            "border": "#334155",
-            "primary": "#6366F1",
-            "success": "#10B981",
-            "warning": "#F59E0B",
-            "input": "#1E293B",
-        }
-    else:
-        colors = {
-            "bg": "#F5F7FB",
-            "sidebar": "#FFFFFF",
-            "card": "#FFFFFF",
-            "card_alt": "#F8FAFC",
-            "text": "#172033",
-            "muted": "#64748B",
-            "border": "#E2E8F0",
-            "primary": "#4F46E5",
-            "success": "#059669",
-            "warning": "#D97706",
-            "input": "#FFFFFF",
+            "text": "#F1F5F9",
+            "muted": "#A0AEC0",
+            "border": "#303B4D",
+            "primary": "#60A5FA",
+            "primary_hover": "#3B82F6",
+            "success": "#34D399",
+            "warning": "#FBBF24",
+            "danger": "#F87171",
+            "input": "#202938",
+            "button": "#202938",
+            "button_text": "#F1F5F9",
+            "button_hover": "#29364A",
         }
 
-    # Compatibility aliases for existing application pages
-    colors.update({
-        "background": colors["bg"],
-        "page": colors["bg"],
-        "bg_color": colors["bg"],
-        "card_bg": colors["card"],
-        "text_color": colors["text"],
-        "muted_color": colors["muted"],
-        "border_color": colors["border"],
-        "primary_color": colors["primary"],
-        "input_bg": colors["input"],
-        "sidebar_bg": colors["sidebar"],
-    })
-
-    return colors
+    return {
+        "background": "#F8FAFC",
+        "secondary": "#FFFFFF",
+        "card": "#FFFFFF",
+        "sidebar": "#FFFFFF",
+        "text": "#172033",
+        "muted": "#64748B",
+        "border": "#E2E8F0",
+        "primary": "#2563EB",
+        "primary_hover": "#1D4ED8",
+        "success": "#059669",
+        "warning": "#D97706",
+        "danger": "#DC2626",
+        "input": "#FFFFFF",
+        "button": "#FFFFFF",
+        "button_text": "#172033",
+        "button_hover": "#F1F5F9",
+    }
 
 
 # =========================================================
-# APPLY GLOBAL THEME
+# APPLY THEME
 # =========================================================
 
 def apply_theme():
-    c = get_theme_colors()
+
+    colors = get_theme_colors()
+
+    dark = st.session_state.get("dashboard_theme", "Light") == "Dark"
 
     st.markdown(
         f"""
         <style>
+                /* =================================================
+           AI ASSISTANT DIALOG / MODAL FIX
+        ================================================= */
+
+        [data-testid="stDialog"] [role="dialog"],
+        div[data-modal-container="true"] div[role="dialog"] {{
+            background-color: #FFFFFF !important;
+            color: #172033 !important;
+            border-radius: 16px !important;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25) !important;
+            opacity: 1 !important;
+        }}
+
+        [data-testid="stDialog"] p,
+        [data-testid="stDialog"] span,
+        [data-testid="stDialog"] div,
+        [data-testid="stDialog"] h1,
+        [data-testid="stDialog"] h2,
+        [data-testid="stDialog"] h3 {{
+            color: #172033 !important;
+        }}
+
+        [data-testid="stDialog"] [data-testid="stChatMessage"] {{
+            background-color: #F1F5F9 !important;
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 12px !important;
+            padding: 12px 16px !important;
+        }}
+
+        [data-testid="stDialog"] button[kind="secondary"],
+        [data-testid="stDialog"] [aria-label="Close"] {{
+            background-color: #F1F5F9 !important;
+            color: #172033 !important;
+            border: 1px solid #CBD5E1 !important;
+        }}
+
+        [data-testid="stDialog"] button[kind="secondary"] svg,
+        [data-testid="stDialog"] [aria-label="Close"] svg {{
+            fill: #172033 !important;
+            color: #172033 !important;
+        }}
+
+        [data-testid="stDialog"] button[kind="primary"] *,
+        [data-testid="stDialog"] [data-testid="stFormSubmitButton"] button[kind="primary"] * {{
+            color: #FFFFFF !important;
+        }}
+
+
+        /* =================================================
+           GLOBAL
+        ================================================= */
 
         :root {{
-            --app-bg: {c["bg"]};
-            --card-bg: {c["card"]};
-            --text-color: {c["text"]};
-            --muted-color: {c["muted"]};
-            --border-color: {c["border"]};
-            --input-bg: {c["input"]};
-            --primary-color: {c["primary"]};
+            color-scheme: {"dark" if dark else "light"};
+
+            --background-color: {colors["background"]};
+            --secondary-background-color: {colors["secondary"]};
+            --text-color: {colors["text"]};
+            --primary-color: {colors["primary"]};
+            --border-color: {colors["border"]};
         }}
 
-        /* Main application */
-
-        .stApp {{
-            background: {c["bg"]} !important;
-            color: {c["text"]} !important;
-        }}
-
-        [data-testid="stAppViewContainer"] {{
-            background: {c["bg"]} !important;
-        }}
-
-        [data-testid="stMain"] {{
-            background: {c["bg"]} !important;
-        }}
-
+        html,
+        body,
+        .stApp,
+        [data-testid="stAppViewContainer"],
+        [data-testid="stMain"],
         [data-testid="stMainBlockContainer"] {{
+            background-color: {colors["background"]} !important;
+            color: {colors["text"]} !important;
+        }}
+
+        [data-testid="stHeader"],
+        [data-testid="stToolbar"] {{
             background: transparent !important;
         }}
 
-        [data-testid="stHeader"] {{
-            background: {c["bg"]} !important;
+        /* =================================================
+           GLOBAL TEXT
+        ================================================= */
+
+        h1, h2, h3, h4, h5, h6 {{
+            color: {colors["text"]} !important;
         }}
 
-        /* Main text */
-
-        h1, h2, h3, h4, h5, h6,
-        p, li, label,
-        [data-testid="stMarkdownContainer"] {{
-            color: {c["text"]};
+        [data-testid="stMarkdownContainer"],
+        [data-testid="stMarkdownContainer"] p,
+        [data-testid="stMarkdownContainer"] li,
+        [data-testid="stMarkdownContainer"] strong,
+        [data-testid="stMarkdownContainer"] span,
+        [data-testid="stText"],
+        [data-testid="stWidgetLabel"],
+        [data-testid="stWidgetLabel"] p,
+        label {{
+            color: {colors["text"]} !important;
         }}
 
         [data-testid="stCaptionContainer"],
-        .stCaption {{
-            color: {c["muted"]} !important;
+        [data-testid="stCaptionContainer"] p {{
+            color: {colors["muted"]} !important;
         }}
 
-        /* Sidebar */
+        /* =================================================
+           SIDEBAR
+        ================================================= */
 
-        [data-testid="stSidebar"] {{
-            background: {c["sidebar"]} !important;
-            border-right: 1px solid {c["border"]} !important;
-        }}
-
+        [data-testid="stSidebar"],
         [data-testid="stSidebar"] > div:first-child {{
-            background: {c["sidebar"]} !important;
+            background-color: {colors["sidebar"]} !important;
+            border-color: {colors["border"]} !important;
         }}
 
-        [data-testid="stSidebar"] p,
-        [data-testid="stSidebar"] label,
-        [data-testid="stSidebar"] span,
-        [data-testid="stSidebar"] a {{
-            color: {c["text"]} !important;
+        [data-testid="stSidebar"] * {{
+            color: {colors["text"]};
         }}
 
-        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] {{
-            color: {c["muted"]} !important;
+        [data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] {{
+            background-color: transparent !important;
+            color: {colors["text"]} !important;
+            border-radius: 8px !important;
         }}
 
-        /* Text inputs */
-
-        .stTextInput input,
-        .stTextArea textarea,
-        .stNumberInput input,
-        .stDateInput input,
-        .stTimeInput input {{
-            background-color: {c["input"]} !important;
-            color: {c["text"]} !important;
-            -webkit-text-fill-color: {c["text"]} !important;
-            caret-color: {c["primary"]} !important;
-            border: 1px solid {c["border"]} !important;
-            border-radius: 9px !important;
-            opacity: 1 !important;
+        [data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"]:hover {{
+            background-color: {colors["button_hover"]} !important;
+            color: {colors["primary"]} !important;
         }}
 
-        .stTextInput input::placeholder,
-        .stTextArea textarea::placeholder,
-        .stNumberInput input::placeholder {{
-            color: {c["muted"]} !important;
-            -webkit-text-fill-color: {c["muted"]} !important;
-            opacity: 1 !important;
-        }}
+        /* =================================================
+           BUTTONS
+        ================================================= */
 
-        /* Chat input */
-
-        [data-testid="stChatInput"] {{
-            background: {c["card"]} !important;
-            border: 1px solid {c["border"]} !important;
-            border-radius: 14px !important;
-        }}
-
-        [data-testid="stChatInput"] textarea,
-        [data-testid="stChatInput"] textarea:focus {{
-            background: {c["input"]} !important;
-            color: {c["text"]} !important;
-            -webkit-text-fill-color: {c["text"]} !important;
-            caret-color: {c["primary"]} !important;
-            opacity: 1 !important;
-        }}
-
-        [data-testid="stChatInput"] textarea::placeholder {{
-            color: {c["muted"]} !important;
-            -webkit-text-fill-color: {c["muted"]} !important;
-            opacity: 1 !important;
-        }}
-
-        /* BaseWeb inputs */
-
-        [data-baseweb="input"] > div,
-        [data-baseweb="textarea"],
-        [data-baseweb="select"] > div {{
-            background: {c["input"]} !important;
-            border-color: {c["border"]} !important;
-        }}
-
-        [data-baseweb="input"] input,
-        [data-baseweb="textarea"] textarea {{
-            color: {c["text"]} !important;
-            -webkit-text-fill-color: {c["text"]} !important;
-            caret-color: {c["primary"]} !important;
-        }}
-
-        /* Select dropdown */
-
-        [data-baseweb="select"] *,
-        [data-baseweb="popover"] *,
-        [role="listbox"] *,
-        [role="option"] {{
-            color: {c["text"]} !important;
-        }}
-
-        [data-baseweb="popover"],
-        [role="listbox"] {{
-            background: {c["card"]} !important;
-            border: 1px solid {c["border"]} !important;
-        }}
-
-        /* File uploader */
-
-        [data-testid="stFileUploader"] {{
-            background: {c["card"]} !important;
-            border: 1px dashed {c["border"]} !important;
-            border-radius: 12px !important;
-            padding: 12px !important;
-        }}
-
-        [data-testid="stFileUploader"] section {{
-            background: {c["card"]} !important;
-        }}
-
-        [data-testid="stFileUploader"] button {{
-            color: {c["text"]} !important;
-            border: 1px solid {c["border"]} !important;
-        }}
-
-        /* Buttons */
-
-        .stButton button,
-        .stDownloadButton button,
-        .stFormSubmitButton button {{
-            border-radius: 9px !important;
+        .stButton > button,
+        .stDownloadButton > button,
+        [data-testid="stFormSubmitButton"] button,
+        [data-testid="stPopover"] button {{
+            background-color: {colors["button"]} !important;
+            color: {colors["button_text"]} !important;
+            border: 1px solid {colors["border"]} !important;
+            border-radius: 8px !important;
             font-weight: 600 !important;
-            transition: all 0.2s ease !important;
+            box-shadow: none !important;
+            transition: all 0.15s ease;
         }}
 
-        .stButton button:hover {{
-            border-color: {c["primary"]} !important;
-            color: {c["primary"]} !important;
+        .stButton > button *,
+        .stDownloadButton > button *,
+        [data-testid="stFormSubmitButton"] button *,
+        [data-testid="stPopover"] button * {{
+            color: inherit !important;
         }}
 
-        /* Metrics */
+        .stButton > button:hover,
+        .stDownloadButton > button:hover,
+        [data-testid="stFormSubmitButton"] button:hover,
+        [data-testid="stPopover"] button:hover {{
+            background-color: {colors["button_hover"]} !important;
+            color: {colors["primary"]} !important;
+            border-color: {colors["primary"]} !important;
+        }}
+
+        .stButton > button:focus,
+        .stDownloadButton > button:focus,
+        [data-testid="stFormSubmitButton"] button:focus {{
+            border-color: {colors["primary"]} !important;
+            box-shadow: 0 0 0 2px {colors["primary"]}30 !important;
+        }}
+
+        .stButton > button:disabled,
+        .stDownloadButton > button:disabled {{
+            background-color: {colors["secondary"]} !important;
+            color: {colors["muted"]} !important;
+            border-color: {colors["border"]} !important;
+            opacity: 0.55;
+        }}
+
+        /* PRIMARY BUTTONS */
+
+        .stButton > button[kind="primary"],
+        [data-testid="stFormSubmitButton"] button[kind="primary"] {{
+            background-color: {colors["primary"]} !important;
+            color: #FFFFFF !important;
+            border-color: {colors["primary"]} !important;
+        }}
+
+        .stButton > button[kind="primary"] *,
+        [data-testid="stFormSubmitButton"] button[kind="primary"] * {{
+            color: #FFFFFF !important;
+        }}
+
+        .stButton > button[kind="primary"]:hover,
+        [data-testid="stFormSubmitButton"] button[kind="primary"]:hover {{
+            background-color: {colors["primary_hover"]} !important;
+            color: #FFFFFF !important;
+            border-color: {colors["primary_hover"]} !important;
+        }}
+
+        /* =================================================
+           METRICS
+        ================================================= */
 
         [data-testid="stMetric"] {{
-            background: {c["card"]} !important;
-            padding: 15px !important;
-            border: 1px solid {c["border"]} !important;
-            border-radius: 12px !important;
-        }}
-
-        [data-testid="stMetricValue"],
-        [data-testid="stMetricLabel"] {{
-            color: {c["text"]} !important;
-        }}
-
-        [data-testid="stMetricDelta"] {{
-            color: {c["success"]} !important;
-        }}
-
-        /* Cards and containers */
-
-        [data-testid="stVerticalBlockBorderWrapper"] {{
-            border-color: {c["border"]} !important;
-        }}
-
-        [data-testid="stForm"] {{
-            background: {c["card"]} !important;
-            border: 1px solid {c["border"]} !important;
+            background-color: {colors["card"]} !important;
+            border: 1px solid {colors["border"]} !important;
             border-radius: 12px !important;
             padding: 16px !important;
         }}
 
-        /* Radio and checkbox */
-
-        [data-testid="stRadio"],
-        [data-testid="stCheckbox"] {{
-            color: {c["text"]} !important;
+        [data-testid="stMetricLabel"] {{
+            color: {colors["muted"]} !important;
         }}
 
-        /* Alerts */
+        [data-testid="stMetricValue"] {{
+            color: {colors["text"]} !important;
+        }}
+
+        [data-testid="stMetricDelta"] {{
+            color: {colors["muted"]} !important;
+        }}
+
+        /* =================================================
+           CONTAINERS AND BORDERED BOXES
+        ================================================= */
+
+        [data-testid="stVerticalBlockBorderWrapper"],
+        [data-testid="stHorizontalBlockBorderWrapper"] {{
+            background-color: {colors["card"]} !important;
+            border: 1px solid {colors["border"]} !important;
+            border-radius: 12px !important;
+            color: {colors["text"]} !important;
+        }}
+
+        /* =================================================
+           ALERTS
+        ================================================= */
 
         [data-testid="stAlert"] {{
+            background-color: {colors["card"]} !important;
+            border: 1px solid {colors["border"]} !important;
             border-radius: 10px !important;
+            color: {colors["text"]} !important;
         }}
 
-        /* Tables */
+        [data-testid="stAlert"] p,
+        [data-testid="stAlert"] span,
+        [data-testid="stAlert"] div {{
+            color: {colors["text"]} !important;
+        }}
+
+        /* =================================================
+           STATUS WIDGETS
+        ================================================= */
+
+        [data-testid="stStatus"],
+        [data-testid="stStatusWidget"] {{
+            background-color: {colors["card"]} !important;
+            border: 1px solid {colors["border"]} !important;
+            border-radius: 10px !important;
+            color: {colors["text"]} !important;
+        }}
+
+        [data-testid="stStatus"] *,
+        [data-testid="stStatusWidget"] * {{
+            color: {colors["text"]} !important;
+        }}
+
+        /* =================================================
+           EXPANDERS
+        ================================================= */
+
+        [data-testid="stExpander"],
+        [data-testid="stExpander"] details,
+        [data-testid="stExpander"] details > div {{
+            background-color: {colors["card"]} !important;
+            border-color: {colors["border"]} !important;
+            color: {colors["text"]} !important;
+        }}
+
+        [data-testid="stExpander"] summary,
+        [data-testid="stExpander"] summary span {{
+            color: {colors["text"]} !important;
+        }}
+
+        /* =================================================
+           INPUTS
+        ================================================= */
+
+        [data-testid="stTextInput"] input,
+        [data-testid="stNumberInput"] input,
+        [data-testid="stTextArea"] textarea,
+        [data-testid="stDateInput"] input,
+        [data-testid="stTimeInput"] input {{
+            background-color: {colors["input"]} !important;
+            color: {colors["text"]} !important;
+            border: 1px solid {colors["border"]} !important;
+            border-radius: 8px !important;
+        }}
+
+        [data-testid="stTextInput"] input::placeholder,
+        [data-testid="stTextArea"] textarea::placeholder {{
+            color: {colors["muted"]} !important;
+        }}
+
+        /* =================================================
+           SELECTBOX AND MULTISELECT
+        ================================================= */
+
+        [data-testid="stSelectbox"] div[data-baseweb="select"],
+        [data-testid="stMultiSelect"] div[data-baseweb="select"] {{
+            background-color: {colors["input"]} !important;
+            color: {colors["text"]} !important;
+            border-color: {colors["border"]} !important;
+        }}
+
+        [data-testid="stSelectbox"] div[data-baseweb="select"] *,
+        [data-testid="stMultiSelect"] div[data-baseweb="select"] * {{
+            color: {colors["text"]} !important;
+        }}
+
+        [data-baseweb="popover"],
+        [data-baseweb="menu"],
+        [role="listbox"] {{
+            background-color: {colors["card"]} !important;
+            border-color: {colors["border"]} !important;
+        }}
+
+        [role="option"] {{
+            background-color: {colors["card"]} !important;
+            color: {colors["text"]} !important;
+        }}
+
+        [role="option"]:hover {{
+            background-color: {colors["button_hover"]} !important;
+        }}
+
+        /* =================================================
+           RADIO AND CHECKBOX
+        ================================================= */
+
+        [data-testid="stRadio"] *,
+        [data-testid="stCheckbox"] * {{
+            color: {colors["text"]} !important;
+        }}
+
+        /* =================================================
+           FILE UPLOADER
+        ================================================= */
+
+        [data-testid="stFileUploader"],
+        [data-testid="stFileUploader"] section,
+        [data-testid="stFileUploader"] section > div,
+        [data-testid="stFileUploaderDropzone"] {{
+            background-color: {colors["card"]} !important;
+            border-color: {colors["border"]} !important;
+            color: {colors["text"]} !important;
+        }}
+
+        [data-testid="stFileUploader"] section span,
+        [data-testid="stFileUploader"] section small,
+        [data-testid="stFileUploader"] section p {{
+            color: {colors["text"]} !important;
+        }}
+
+        /* BROWSE FILES BUTTON */
+
+        [data-testid="stFileUploader"] button,
+        [data-testid="stFileUploaderDropzone"] button,
+        [data-testid="stFileUploader"] [data-testid="stBaseButton-secondary"] {{
+            background-color: {colors["button"]} !important;
+            color: {colors["button_text"]} !important;
+            border: 1px solid {colors["border"]} !important;
+            border-radius: 8px !important;
+        }}
+
+        [data-testid="stFileUploader"] button *,
+        [data-testid="stFileUploaderDropzone"] button * {{
+            color: {colors["button_text"]} !important;
+        }}
+
+        [data-testid="stFileUploader"] button:hover,
+        [data-testid="stFileUploaderDropzone"] button:hover {{
+            background-color: {colors["button_hover"]} !important;
+            color: {colors["primary"]} !important;
+            border-color: {colors["primary"]} !important;
+        }}
+
+        [data-testid="stFileUploader"] button:hover * {{
+            color: {colors["primary"]} !important;
+        }}
+
+        [data-testid="stFileUploader"] section svg {{
+            color: {colors["muted"]} !important;
+        }}
+
+        [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] {{
+            background-color: {colors["secondary"]} !important;
+            border: 1px solid {colors["border"]} !important;
+            color: {colors["text"]} !important;
+        }}
+
+        /* =================================================
+           CHAT AND AI ASSISTANT
+        ================================================= */
+
+        [data-testid="stChatMessage"] {{
+            background-color: {colors["card"]} !important;
+            border: 1px solid {colors["border"]} !important;
+            border-radius: 12px !important;
+        }}
+
+        [data-testid="stChatMessage"] * {{
+            color: {colors["text"]};
+        }}
+
+        [data-testid="stChatInput"],
+        [data-testid="stChatInput"] > div {{
+            background-color: {colors["card"]} !important;
+            border-color: {colors["border"]} !important;
+        }}
+
+        [data-testid="stChatInput"] textarea {{
+            background-color: {colors["input"]} !important;
+            color: {colors["text"]} !important;
+        }}
+
+        /* =================================================
+           HOME PAGE - STATUS AND PROVIDER TEXT
+        ================================================= */
+
+        .status-card {{
+            background-color: {colors["card"]} !important;
+            border: 1px solid {colors["border"]} !important;
+            border-radius: 10px !important;
+            color: {colors["text"]} !important;
+        }}
+
+        .status-card strong {{
+            color: {colors["text"]} !important;
+        }}
+
+        .status-card p {{
+            color: {colors["muted"]} !important;
+        }}
+
+        .status-card span {{
+            color: {colors["success"]} !important;
+        }}
+
+        /* =================================================
+           ASSIGNMENT GENERATOR - EMPTY STATE
+        ================================================= */
+
+        .empty-state,
+        .assignment-empty-state,
+        .assignment-placeholder {{
+            background-color: {colors["card"]} !important;
+            border: 1px solid {colors["border"]} !important;
+            color: {colors["text"]} !important;
+            border-radius: 12px !important;
+        }}
+
+        .empty-state h3,
+        .assignment-empty-state h3,
+        .assignment-placeholder h3 {{
+            color: {colors["text"]} !important;
+        }}
+
+        .empty-state p,
+        .assignment-empty-state p,
+        .assignment-placeholder p {{
+            color: {colors["muted"]} !important;
+        }}
+
+        /* =================================================
+           FIXED BOTTOM AREA AND FOOTER
+        ================================================= */
+
+        [data-testid="stBottom"],
+        [data-testid="stBottom"] > div,
+        [data-testid="stBottom"] > div > div {{
+            background-color: {colors["background"]} !important;
+            border-color: {colors["border"]} !important;
+        }}
+
+        [data-testid="stBottom"] p,
+        [data-testid="stBottom"] span,
+        [data-testid="stBottom"] label {{
+            color: {colors["text"]} !important;
+        }}
+
+        [data-testid="stBottom"] textarea,
+        [data-testid="stBottom"] input {{
+            background-color: {colors["input"]} !important;
+            color: {colors["text"]} !important;
+            border-color: {colors["border"]} !important;
+        }}
+
+        /* =================================================
+           DATAFRAMES AND TABLES
+        ================================================= */
 
         [data-testid="stDataFrame"],
         [data-testid="stTable"] {{
-            color: {c["text"]} !important;
+            background-color: {colors["card"]} !important;
+            color: {colors["text"]} !important;
         }}
 
-        /* Sidebar branding */
+        /* =================================================
+           CUSTOM DASHBOARD COMPONENTS
+        ================================================= */
 
-        .sidebar-brand {{
-            padding: 18px 12px;
-            margin-bottom: 14px;
-            background: {c["card_alt"]};
-            border: 1px solid {c["border"]};
-            border-radius: 14px;
+        .dashboard-card,
+        .status-card,
+        .empty-state {{
+            background-color: {colors["card"]} !important;
+            border-color: {colors["border"]} !important;
+            color: {colors["text"]} !important;
         }}
 
-        .sidebar-brand h2 {{
-            margin: 0;
-            font-size: 20px;
-            font-weight: 750;
-            color: {c["text"]} !important;
+        .dashboard-card h3,
+        .status-card strong,
+        .empty-state h3 {{
+            color: {colors["text"]} !important;
         }}
 
-        .sidebar-brand p {{
-            margin: 5px 0 0 0;
-            color: {c["muted"]} !important;
-            font-size: 12px;
+        .dashboard-card p,
+        .status-card p,
+        .empty-state p {{
+            color: {colors["muted"]} !important;
         }}
 
-        .sidebar-section {{
-            color: {c["muted"]} !important;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            margin: 20px 0 8px 8px;
-            text-transform: uppercase;
+        .sidebar-footer {{
+            border-color: {colors["border"]} !important;
+            color: {colors["muted"]} !important;
         }}
 
-        /* Dashboard header */
-
-        .dashboard-header {{
-            padding: 25px;
-            margin-bottom: 20px;
-            border-radius: 16px;
-            background: linear-gradient(
-                115deg,
-                {c["primary"]},
-                #3730A3
-            );
-            color: white !important;
-        }}
-
-        .dashboard-header h1,
-        .dashboard-header h2,
-        .dashboard-header p {{
-            color: white !important;
-        }}
-
-        /* Module cards */
-
-        .module-card {{
-            background: {c["card"]};
-            border: 1px solid {c["border"]};
-            border-radius: 13px;
-            padding: 17px;
-            min-height: 125px;
-            margin-bottom: 10px;
-        }}
-
-        .module-card h4 {{
-            color: {c["text"]} !important;
-            margin: 0 0 8px 0;
-        }}
-
-        .module-card p {{
-            color: {c["muted"]} !important;
-            font-size: 13px;
-            line-height: 1.5;
-        }}
-
-        /* Announcements */
-
-        .announcement-card {{
-            background: {c["card"]};
-            border: 1px solid {c["border"]};
-            border-left: 4px solid {c["primary"]};
-            border-radius: 10px;
-            padding: 14px;
-            margin-bottom: 10px;
-        }}
-
-        /* Dividers */
+        /* =================================================
+           DIVIDERS
+        ================================================= */
 
         hr {{
-            border-color: {c["border"]} !important;
-        }}
-
-        /* Expander */
-
-        [data-testid="stExpander"] {{
-            border: 1px solid {c["border"]} !important;
-            border-radius: 10px !important;
-        }}
-
-        /* General input text visibility */
-
-        input,
-        textarea {{
-            color: {c["text"]} !important;
-            -webkit-text-fill-color: {c["text"]} !important;
-        }}
-
-        /* Mobile layout */
-
-        @media (max-width: 768px) {{
-            .dashboard-header {{
-                padding: 18px;
-            }}
-
-            .module-card {{
-                min-height: auto;
-            }}
+            border-color: {colors["border"]} !important;
         }}
 
         </style>
@@ -425,127 +618,156 @@ def apply_theme():
 # =========================================================
 
 def render_sidebar(pages=None, current_page=None):
-    c = get_theme_colors()
+
+    colors = get_theme_colors()
 
     with st.sidebar:
 
+        st.title("Smart Teacher")
+        st.caption("Academic Management System")
+
+        st.divider()
+
         st.markdown(
-            """
-            <div class="sidebar-brand">
-                <h2>Smart Teacher</h2>
-                <p>Academic Management Workspace</p>
+            f"""
+            <div style="
+                color: {colors["muted"]};
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 1px;
+                margin-bottom: 10px;
+            ">
+                MAIN MENU
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        st.markdown(
-            '<div class="sidebar-section">Appearance</div>',
-            unsafe_allow_html=True,
-        )
+        if pages:
+
+            current_title = (
+                getattr(current_page, "title", "")
+                if current_page is not None
+                else ""
+            )
+
+            for page in pages:
+
+                page_title = getattr(page, "title", "Page")
+
+                if page_title == current_title:
+
+                    st.markdown(
+                        f"""
+                        <div style="
+                            background: {colors["primary"]}20;
+                            border-left: 3px solid {colors["primary"]};
+                            border-radius: 7px;
+                            padding: 10px 12px;
+                            margin: 4px 0 8px 0;
+                            color: {colors["primary"]};
+                            font-weight: 650;
+                        ">
+                            {html.escape(page_title)}
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+
+                else:
+
+                    st.page_link(
+                        page,
+                        label=page_title,
+                        use_container_width=True,
+                    )
+
+        st.divider()
+
+        # APPEARANCE
+
+        st.markdown("**Appearance**")
 
         current_theme = st.session_state.get(
             "dashboard_theme",
-            "Light"
+            "Light",
         )
 
-        theme = st.radio(
-            "Choose theme",
-            ["Light", "Dark"],
-            index=0 if current_theme == "Light" else 1,
-            horizontal=True,
-            key="dashboard_theme_selector",
-            label_visibility="collapsed",
-        )
+        if current_page is None or getattr(
+            current_page, "title", ""
+        ) == "Home":
 
-        if theme != st.session_state.get("dashboard_theme"):
-            st.session_state.dashboard_theme = theme
-            st.rerun()
+            selected_theme = st.radio(
+                "Choose theme",
+                ["Light", "Dark"],
+                index=0 if current_theme == "Light" else 1,
+                horizontal=True,
+                key="dashboard_theme_selector",
+            )
 
-        st.divider()
+            if selected_theme != current_theme:
+                st.session_state["dashboard_theme"] = selected_theme
+                st.rerun()
+
+        else:
+
+            st.caption(f"Current theme: {current_theme}")
+
+        # FOOTER
 
         st.markdown(
-            '<div class="sidebar-section">Main Navigation</div>',
+            f"""
+            <div class="sidebar-footer">
+                <strong>Smart Teacher Assistant</strong><br>
+                Academic Management System<br>
+                <span style="color:{colors["success"]};">
+                    System Active
+                </span>
+            </div>
+            """,
             unsafe_allow_html=True,
         )
-
-        if pages:
-            for page in pages:
-                st.page_link(
-                    page,
-                    label=page.title,
-                    icon=page.icon,
-                    use_container_width=True,
-                )
-
-        st.divider()
-
-        st.caption("Smart Teacher Assistant")
-        st.caption("Teaching • Learning • Management")
-
-
-# =========================================================
-# EMPTY STATE
-# =========================================================
-
-def render_empty_state(message):
-    c = get_theme_colors()
-
-    st.markdown(
-        f"""
-        <div style="
-            background:{c['card']};
-            color:{c['muted']};
-            border:1px dashed {c['border']};
-            border-radius:12px;
-            padding:28px 16px;
-            text-align:center;
-            font-size:14px;
-        ">
-            {message}
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
 
 
 # =========================================================
 # STATUS CARD
 # =========================================================
 
-def render_status_card(title, value, description=""):
-    c = get_theme_colors()
+def render_status_card(title, description, status="Active"):
+
+    colors = get_theme_colors()
+
+    safe_title = html.escape(str(title))
+    safe_description = html.escape(str(description))
+    safe_status = html.escape(str(status))
 
     st.markdown(
         f"""
-        <div style="
-            background:{c['card']};
-            border:1px solid {c['border']};
-            border-radius:12px;
-            padding:16px;
-        ">
+        <div class="status-card">
             <div style="
-                color:{c['muted']};
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                gap:10px;
+            ">
+                <strong>{safe_title}</strong>
+
+                <span style="
+                    color:{colors["success"]};
+                    font-size:12px;
+                    font-weight:600;
+                ">
+                    {safe_status}
+                </span>
+            </div>
+
+            <p style="
+                color:{colors["muted"]};
                 font-size:13px;
+                margin:8px 0 0 0;
             ">
-                {title}
-            </div>
-
-            <div style="
-                color:{c['text']};
-                font-size:25px;
-                font-weight:750;
-                margin:7px 0;
-            ">
-                {value}
-            </div>
-
-            <div style="
-                color:{c['muted']};
-                font-size:12px;
-            ">
-                {description}
-            </div>
+                {safe_description}
+            </p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -553,16 +775,46 @@ def render_status_card(title, value, description=""):
 
 
 # =========================================================
-# COMPATIBILITY FUNCTIONS
+# EMPTY STATE
 # =========================================================
 
-def setup_ui():
-    apply_theme()
+def render_empty_state(
+    title="No data available",
+    description="Information will appear here when available.",
+):
+
+    safe_title = html.escape(str(title))
+    safe_description = html.escape(str(description))
+
+    st.markdown(
+        f"""
+        <div class="empty-state">
+            <h3>{safe_title}</h3>
+            <p>{safe_description}</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
-def setup_page_ui():
+# =========================================================
+# SETUP HELPERS
+# =========================================================
+
+def setup_ui(pages=None, current_page=None):
+
     apply_theme()
+    render_sidebar(pages, current_page)
+
+
+def setup_page_ui(is_home=False):
+
+    apply_theme()
+
+    if is_home:
+        render_sidebar()
 
 
 def setup_ui_theme():
+
     apply_theme()
