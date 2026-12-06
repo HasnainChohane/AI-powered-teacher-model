@@ -4,7 +4,9 @@ pandas>=2.0
 plotly>=5.0
 reportlab>=4.0
 gTTS>=2.5
-moviepy>=1.0.3
+moviepy==1.0.3
+imageio-ffmpeg>=0.4.9
+Pillow>=10.0.0
 
 # Phase 2 (AI with Groq — free)
 python-dotenv>=1.0
